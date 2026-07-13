@@ -207,9 +207,9 @@ ros2 launch sentry_bringup simulated_robot.launch.py slam:=false \
 
 AMCL starts already converged at that pose and skips the global scatter entirely. **This must stay `false` on the real robot**: at competition the robot starts wherever it's placed, and a wrong seed is worse than no seed: AMCL would confidently track the wrong pose instead of searching for the right one.
 
-### Case 2: Start pose is unknown (the real robot)
+### Case 2: Start pose is unknown **(the real robot)**
 
-Our launch file handles the first half automatically: ~4 seconds after boot, `global_localization.launch.py` calls
+**Our launch file handles the first half automatically: ~4 seconds after boot**, `global_localization.launch.py` calls
 
 ```bash
 ros2 service call /reinitialize_global_localization std_srvs/srv/Empty
