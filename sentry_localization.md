@@ -35,18 +35,27 @@ The IMU orientation and linear acceleration are disabled. Only the compensated g
 
 The covariance values here and in `comm_hub.py` are placeholder 0.01s and should eventually be tuned with actual sensor noise measurements (README TODO).
 
+## slam_toolbox.yaml
+
+SLAM Toolbox in `mode: mapping` — builds the map and publishes `map → odom` while doing it (see [Localization § SLAM](Localization#slam-simultaneous-localization-and-mapping) for how it works). Config highlights: `resolution: 0.05` (5 cm/pixel), `max_laser_range: 10.0`, `minimum_travel_distance/heading: 0.2` (no update until the robot moves 20 cm or turns ~11°), loop closure enabled with an 8 m search radius, Ceres pose-graph solver.
+
 ## amcl.yaml
 
-Our AMCL parameters (see [Localization § AMCL](Localization#amcl-algorithm) for how the algorithm works). Two highlights:
+Our AMCL parameters, run when `slam:=false` (see [Localization § AMCL](Localization#amcl-algorithm) for how the algorithm works and a full annotated table of these values). Two highlights:
 
 - `robot_model_type: nav2_amcl::OmniMotionModel` — because mecanum wheels move sideways, the default differential model would be lying to it
-- Particle count ranges from `min_particles: 1000` up to `max_particles: 15000` — many guesses while lost, few once confident
+- Particle count ranges from `min_particles: 1000` up to `max_particles: 15000` — the max is raised so the global scatter can cover the whole arena, the min lowered for a cheap tight cluster once converged
 
-AMCL only runs when launching with `slam:=false` (otherwise SLAM Toolbox handles localization while building the map). If the robot's starting pose is known, pass `seed_initial_pose:=true` with `initial_pose_x/y/yaw` to skip the "guesses spread everywhere" phase entirely.
+`set_initial_pose` is `false` by default. If the starting pose is known (**simulation only**), pass `seed_initial_pose:=true` with `initial_pose_x/y/yaw` to start converged and skip the global scatter. **Keep it `false` on the real robot** — it starts at an unknown pose and a wrong seed makes AMCL confidently track the wrong position. The convergence procedure (turret sweep + slow drive) is in [Localization § Seeding and Converging AMCL](Localization#seeding-and-converging-amcl).
 
 ## global_localization.launch.py
 
-Starts either SLAM Toolbox (mapping mode, the default) or `map_server` + AMCL (`slam:=false`), and hands the map server the map `.yaml` from `maps/`. Either way, the output is the `map → odom` transform. We never run the map server by hand.
+Starts either SLAM Toolbox (mapping mode, when `slam:=true`) or `map_server` + AMCL (`slam:=false`), and hands the map server the map `.yaml` from `maps/`. Either way, the output is the `map → odom` transform. We never run the map server by hand.
+
+Two non-obvious behaviors baked into this launch file:
+
+- **Automatic global scatter:** ~4 seconds after boot (AMCL mode, no seed), it calls `/reinitialize_global_localization`, scattering all particles across the map's free space so AMCL can auto-localize from an unknown start pose. The robot then needs to move (or sweep the turret) to converge — see [Localization § Seeding](Localization#seeding-and-converging-amcl).
+- **`cwd='/tmp'` for slam_toolbox:** deliberate. slam_toolbox will happily find and reload a stale `.posegraph` file left in its working directory by a previous run with bad odometry, poisoning the new map. Launching from `/tmp` prevents that. Side effect: saved maps land in `/tmp` too.
 
 ## Maps
 
@@ -58,7 +67,7 @@ Each map is a pair of files: a `.pgm` (literally just a grayscale image of the a
 ros2 service call /slam_toolbox/save_map slam_toolbox/srv/SaveMap "name: {data: 'my_room'}"
 ```
 
-Move the resulting files into `src/sentry_localization/maps/`, rebuild, and launch with `map:=my_room.yaml slam:=false`.
+The files land in `/tmp` (slam_toolbox's working directory — see the launch quirk above). Move them into `src/sentry_localization/maps/`, rebuild, and launch with `map:=my_room.yaml slam:=false`. The full step-by-step workflow, including converging AMCL afterwards, is in [Localization § The Pipeline](Localization#the-pipeline-slam-a-map-then-race-on-amcl).
 
 **Keepout masks** (e.g. `ARCC20263v3Field_keepout.pgm`) were made by painting zones onto a copy of the map in photo editing software. They're loaded into the costmaps when launching with `use_keepout:=true` — see [sentry_navigation § Costmaps](sentry_navigation#costmaps-footprint-and-keepout).
 

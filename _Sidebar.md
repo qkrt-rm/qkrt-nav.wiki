@@ -21,4 +21,5 @@
 - [omni_pursuit_controller](omni_pursuit_controller)
 
 **Hardware & Status**
-- [README](https://github.com/qkrt-rm/qkrt-nav#readme)
+- [Setup and Operation](Setup-and-Operation)
+- [README (status & bugs)](https://github.com/qkrt-rm/qkrt-nav#readme)

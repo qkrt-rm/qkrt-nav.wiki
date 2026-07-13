@@ -47,7 +47,7 @@ The single entry point for bringing up the full robot on hardware. All subsystem
 9. `navigation` (sub-launch) — Nav2 stack + battery mission (if enabled)
 10. `rviz2` (if `display:=true`)
 
-Common invocations live in the [README's setup section](https://github.com/qkrt-rm/qkrt-nav#setup-instructions), which is the source of truth for running on hardware.
+Common invocations live in [Setup and Operation § Running](Setup-and-Operation#running).
 
 ## simulated_robot.launch.py
 

@@ -27,4 +27,4 @@ ros2 launch sentry_bringup simulated_robot.launch.py use_battery_mission:=true
 
 The [System Architecture](System-Architecture) page is this same story with every topic name spelled out — the full pipeline diagram, the topic map, and the TF tree. Now that you have finished the concept pages, go read it — you will understand every line.
 
-For running the physical robot (startup procedure, sign verification, known bugs), the [README](https://github.com/qkrt-rm/qkrt-nav#readme) is the source of truth.
+For running the physical robot, the startup procedure and launch commands are in [Setup and Operation](Setup-and-Operation); the current status, sign-verification checklist, and known bugs live in the [README](https://github.com/qkrt-rm/qkrt-nav#readme).

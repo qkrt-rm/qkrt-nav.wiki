@@ -29,9 +29,11 @@ This wiki started as the 25/26 team leader (Noah's) notes from the Udemy course 
 
 Each concept page links to the code that implements it, and each code page links back to the theory.
 
+**[Setup and Operation](Setup-and-Operation)** covers the practical how-to: physical robot startup, SSH/wifi, dependency install, build, udev rules, and all the launch commands.
+
 ## What lives in the README instead
 
-The [README](https://github.com/qkrt-rm/qkrt-nav#readme) at the root of the repo holds everything that changes with the code and must be versioned with it: **current status, hardware sign-verification checklist, physical robot startup instructions, setup/build steps, known bugs, and the TODO list.** If you're about to touch the physical robot, read the README first. Seriously.
+The [README](https://github.com/qkrt-rm/qkrt-nav#readme) at the root of the repo holds only what changes with the code and must be versioned with it: **current status, the hardware sign-verification checklist, known bugs, and the TODO list.** If you're about to touch the physical robot, read the README first. Seriously.
 
 ## More resources
 
