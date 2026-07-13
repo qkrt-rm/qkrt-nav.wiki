@@ -6,6 +6,8 @@ This wiki started as the 25/26 team leader (Noah's) notes from the Udemy course 
 
 **Quick Disclaimer**: 90% of this was handwritten and the other 10% was written by Fable 5 because I was too lazy to comb through our repo and add all the things that changed for competition since originally writing this. If some wording seems off, now you know why.
 
+See **[Future Ideas](Future-Ideas)** to see our goals for this year and the coming years.
+
 ## How this wiki is organized
 
 **Concepts pages** teach the theory. Read them in order if you're new:
