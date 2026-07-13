@@ -40,12 +40,12 @@ Based on watching other teams, here is the list of goals for this team (arbitrar
 1. Get Autonav working in general (Done) ✅ 
 2. Get Autonav working reliably (almost done) ✅?
     * Navigates to center with high robot health, retreats back to base on low battery health
-3. Get Autonav working on ramps (should be easier with a 3D lidar)
-    * Sentry can navigate over ramps easily and doesn't get stuck or fall over
-4. Implement strafing (moving side to side)
+3. Implement strafing (moving side to side)
     * Navigates to center, moves left and right to avoid bullets, or moves in a custom pattern around the center (X shape, circle, etc)
-5. Implement complex movement decisions. Fuse more data than just robot health, such as enemy robot health, bullets remaining? overheat status, etc.
+4. Implement complex movement decisions. Fuse more data than just robot health, such as enemy robot health, bullets remaining? overheat status, etc.
     * Sentry navigates to center and back based on more complex data, and performs better than just waiting for health to decrease. Sentry can easily switch between guarding the center, retreating, and attacking other robots
+5. Get Autonav working on ramps (should be easier with a 3D lidar)
+    * Sentry can navigate over ramps easily and doesn't get stuck or fall over
 6. Implement **Shadow Mode**: Sentry identifies a robot on the field and maintains a fixed distance from it (e.g. 1 metre)
     * Navigates to center, identifies robot, follows it while Aim team shoots at it
 7. Implement **Smart Shadow Mode/Chase mode**: Sentry intelligently strafes while shadowing another robot
