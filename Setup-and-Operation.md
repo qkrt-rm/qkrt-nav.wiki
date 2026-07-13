@@ -2,6 +2,9 @@
 
 Everything needed to set up a dev machine, bring up the physical robot, and run the stack. Before touching hardware, also read the [README](https://github.com/qkrt-rm/qkrt-nav#readme). It holds the current status, the sign-verification checklist, and known bugs, which change with the code.
 
+## Disclaimer
+This section is correct technically but is largely out of date. Updated instructions will be posted here at some point.
+
 ## Starting Up the Physical Robot
 
 1. Unplug the chassis power cable from the referee serial module
