@@ -4,6 +4,8 @@ Welcome to the AutoNav sub-team! Our goal is to implement a failsafe autonomous 
 
 This wiki started as the 25/26 team leader (Noah's) notes from the Udemy course he took to properly understand how everything works. Please contact him with any questions and concerns about this guide.
 
+**Quick Disclaimer**: 90% of this was handwritten and the other 10% was written by Fable 5 because I was too lazy to comb through our repo and add all the things that changed for competition since originally writing this. If some wording seems off, now you know why.
+
 ## How this wiki is organized
 
 **Concepts pages** teach the theory. Read them in order if you're new:
