@@ -1,17 +1,17 @@
 # Behavior Trees
 
-As robotic software developers, our job is to make robots smarter — to enable them to perceive their surroundings, adapt to changes, and decide in every situation the best action to take to complete a given task. This is an extremely complex challenge that requires an equally powerful tool. Behavior trees were initially developed and adopted in video game development to program the behaviors of various game characters. Given their success, flexibility, and modularity, they were soon adopted in other fields such as robotics and certain areas of artificial intelligence. A behavior tree allows us to structure different actions and different tasks within a single system. One of the main advantages of this tool is its modularity, meaning you can create complex behaviors as a composition of simpler ones. You can also make a behavior tree of behavior trees, where each sub-behavior tree dictates a different action.
+As robotic software developers, our job is to make robots smarter: to enable them to perceive their surroundings, adapt to changes, and decide in every situation the best action to take to complete a given task. This is an extremely complex challenge that requires an equally powerful tool. Behavior trees were initially developed and adopted in video game development to program the behaviors of various game characters. Given their success, flexibility, and modularity, they were soon adopted in other fields such as robotics and certain areas of artificial intelligence. A behavior tree allows us to structure different actions and different tasks within a single system. One of the main advantages of this tool is its modularity, meaning you can create complex behaviors as a composition of simpler ones. You can also make a behavior tree of behavior trees, where each sub-behavior tree dictates a different action.
 
 Below, Figure 15 shows a basic example of a behavior tree. The nodes will be explained in the next section.
 
 ![Figure 15: Example behavior tree](images/fig15-example-behavior-tree.png)
 
-*Figure 15: Example behavior tree (borrowed — see [image credits](Home#image-credits))*
+*Figure 15: Example behavior tree (borrowed, see [image credits](Home#image-credits))*
 
 Please use the following resources for behavior trees:
 
-- <https://www.behaviortree.dev/docs/intro> — online guide
-- <https://arxiv.org/pdf/1709.00084> — research-paper-style description of BTs
+- <https://www.behaviortree.dev/docs/intro>, the online guide
+- <https://arxiv.org/pdf/1709.00084>, a research-paper-style description of BTs
 
 ## BT Node Types
 
@@ -26,7 +26,7 @@ Below, Figure 16 is a diagram showing the different kinds of nodes, with some ex
 
 ![Figure 16: BT node types](images/fig16-bt-node-types.png)
 
-*Figure 16: Visual example of BT nodes (borrowed — see [image credits](Home#image-credits))*
+*Figure 16: Visual example of BT nodes (borrowed, see [image credits](Home#image-credits))*
 
 ## Ticks and Tick Propagation
 
@@ -38,7 +38,7 @@ Below, Figure 17 shows an example of tick propagation. Note that one individual 
 
 ![Figure 17: Tick propagation](images/fig17-tick-propagation.png)
 
-*Figure 17: Example of a BT tick propagating through the tree. The next tick will pass through the "CloseFridge" node. (borrowed — see [image credits](Home#image-credits))*
+*Figure 17: Example of a BT tick propagating through the tree. The next tick will pass through the "CloseFridge" node. (borrowed, see [image credits](Home#image-credits))*
 
 There are also Nav2-specific nodes, like `PipelineSequence`, which is helpful for our use case. Read them all here: <https://docs.nav2.org/behavior_trees/overview/nav2_specific_nodes.html>
 
@@ -52,7 +52,7 @@ Blackboards are a space that is shared between all nodes of a BT. You can declar
 
 ![Figure 18: Ports and blackboard](images/fig18-ports-and-blackboard.png)
 
-*Figure 18: Example of a BT with ports and blackboard (borrowed — see [image credits](Home#image-credits))*
+*Figure 18: Example of a BT with ports and blackboard (borrowed, see [image credits](Home#image-credits))*
 
 ## Nav2 BT Navigator
 
@@ -73,7 +73,7 @@ As this is one of the main areas of the team, the main resource we will use for 
 > </PipelineSequence>
 > ```
 >
-> You can read it with just this page: `PipelineSequence` (the Nav2-specific control node mentioned earlier) keeps both children ticking; `RateController` (a decorator) limits replanning to once per second; and `{goal}` and `{path}` are ports connected through the blackboard — `ComputePathToPose` writes `{path}`, `FollowPath` reads it. The whole thing is wrapped in a `RecoveryNode` that retries up to 6 times, clearing costmaps between attempts. See [sentry_navigation § Behavior Trees](sentry_navigation#behavior-trees) for how to modify it, and one catch about `plugin_lib_names`.
+> You can read it with just this page: `PipelineSequence` (the Nav2-specific control node mentioned earlier) keeps both children ticking; `RateController` (a decorator) limits replanning to once per second; and `{goal}` and `{path}` are ports connected through the blackboard: `ComputePathToPose` writes `{path}`, `FollowPath` reads it. The whole thing is wrapped in a `RecoveryNode` that retries up to 6 times, clearing costmaps between attempts. See [sentry_navigation § Behavior Trees](sentry_navigation#behavior-trees) for how to modify it, and one catch about `plugin_lib_names`.
 
 ## Nav2 Behaviors and Behavior Server
 
@@ -81,7 +81,7 @@ There may come a time when a path is blocked, or recovery behavior is necessary 
 
 The Nav2 behavior server is a server that doesn't do anything other than allow us to develop new plugins for behaviors. This may become necessary for us. We can also preload certain behaviors like the ones mentioned above. The behavior server manages the execution of these plugins through a control loop and also has direct publishing access to the `/cmd_vel` topic.
 
-> **In our codebase — honesty time:** we have a `behavior_server.yaml` config, but the behavior server is currently NOT launched, so our only "recovery" today is clearing costmaps from inside the behavior tree. The plumbing to enable it exists but nobody has wired it up — and the standard behaviors ("back up", "spin", "wait") aren't actually helpful for us anyway, because our base and turret spin independently, so we don't have well-defined directions for those. Custom recovery logic will have to be written this year. Details: [sentry_navigation § Behavior Server](sentry_navigation#behavior-server-not-wired-up).
+> **In our codebase (honesty time):** we have a `behavior_server.yaml` config, but the behavior server is currently NOT launched, so our only "recovery" today is clearing costmaps from inside the behavior tree. The plumbing to enable it exists but nobody has wired it up. And the standard behaviors ("back up", "spin", "wait") aren't actually helpful for us anyway, because our base and turret spin independently, so we don't have well-defined directions for those. Custom recovery logic will have to be written this year. Details: [sentry_navigation § Behavior Server](sentry_navigation#behavior-server-not-wired-up).
 
 ---
 

@@ -5,7 +5,7 @@ The serial bridge that talks to the MCB (the robot's main circuit board, running
 ```
 sentry_communication/
 └── sentry_communication/
-    ├── comm_hub.py             # MCB↔ROS bridge — also computes and publishes /joint_states
+    ├── comm_hub.py             # MCB↔ROS bridge; also computes and publishes /joint_states
     ├── mcb_message.py          # (legacy helper, unused)
     └── communication/
         ├── Message.py          # DJI frame builder (NavMessage, RobotPositionMessage)
@@ -20,16 +20,16 @@ The hardware bridge between the Jetson and the MCB. It opens a single UART conne
 
 **Two ROS 2 nodes run inside a `MultiThreadedExecutor`:**
 
-- **`NavSubscriber`** — listens on `/cmd_vel_rotated` and immediately serializes a `NavMessage` and writes it to the MCB. (This is the last ROS hop of the whole Nav2 pipeline — see [Path Execution § Output](Path-Execution#output).)
+- **`NavSubscriber`**: listens on `/cmd_vel_rotated` and immediately serializes a `NavMessage` and writes it to the MCB. (This is the last ROS hop of the whole Nav2 pipeline, see [Path Execution § Output](Path-Execution#output).)
 
-- **`OdomPublisher`** — runs a background thread that reads incoming DJI serial frames. On a valid 68-byte odom frame it unpacks 17 floats (`ODOM_LABELS`):
+- **`OdomPublisher`**: runs a background thread that reads incoming DJI serial frames. On a valid 68-byte odom frame it unpacks 17 floats (`ODOM_LABELS`):
   - Indices 0–3: wheel shaft speeds → mecanum kinematics → publishes `/odom`
   - Indices 4–7: turret yaw/pitch position and velocity
   - Indices 8–16: IMU linear acceleration, gyro, and euler angles → publishes `/imu`
 
 ### Joint states (merged from turret_joint_state_publisher)
 
-`comm_hub` now also computes and publishes `/joint_states` directly, instead of shipping that data to a separate node. This was done so that all the MCB data (odom, IMU, turret encoder) is available in the same place when computing joint angles — no more passing data between nodes via topics just to combine it.
+`comm_hub` now also computes and publishes `/joint_states` directly, instead of shipping that data to a separate node. This was done so that all the MCB data (odom, IMU, turret encoder) is available in the same place when computing joint angles. No more passing data between nodes via topics just to combine it.
 
 The gimbal joint angle is integrated each frame:
 
@@ -37,14 +37,14 @@ The gimbal joint angle is integrated each frame:
 turret_pos += dt * (gyro_z - omega)
 ```
 
-`gyro_z` is the turret's absolute angular velocity from the IMU. `omega` is the chassis angular velocity computed from wheel odometry. Their difference is how fast the turret is rotating relative to the chassis. **See the [README's VERIFY THESE SIGNS section](https://github.com/qkrt-rm/qkrt-nav#verify-these-signs-on-real-hardware) before running on hardware** — several sign conventions in this file are marked `# VERIFY SIGNS IRL` and haven't been confirmed on the physical robot.
+`gyro_z` is the turret's absolute angular velocity from the IMU. `omega` is the chassis angular velocity computed from wheel odometry. Their difference is how fast the turret is rotating relative to the chassis. **See the [README's VERIFY THESE SIGNS section](https://github.com/qkrt-rm/qkrt-nav#verify-these-signs-on-real-hardware) before running on hardware**: several sign conventions in this file are marked `# VERIFY SIGNS IRL` and haven't been confirmed on the physical robot.
 
 ### Key constants
 
 - `WHEEL_RADIUS = 0.038 m`
-- `GEAR_RATIO = 9.75` (empirically calibrated — nominal is 19:1 but measured as ~9.75)
+- `GEAR_RATIO = 9.75` (empirically calibrated; nominal is 19:1 but measured as ~9.75)
 - `WHEEL_BASE_X = WHEEL_BASE_Y = 0.2475 m`
-- `IMU_BIAS = 0` — if the turret drifts, average `/imu` angular_velocity.z while stationary and set this (README Known Bug #9)
+- `IMU_BIAS = 0`. If the turret drifts, average `/imu` angular_velocity.z while stationary and set this (README Known Bug #9)
 
 ## The DJI frame protocol (communication/)
 
@@ -67,5 +67,5 @@ self.create_subscription(Twist, 'cmd_vel', self.listener_callback, 10)
 
 ## Known warts
 
-- `mcb_message.py` is legacy and not imported anywhere — it should be deleted or consolidated with `communication/Message.py` (tracked in the README TODO list)
-- If the MCB reboots or UART disconnects, `comm_hub` crashes — it should catch `SerialException` and attempt reconnection (also in the TODO list)
+- `mcb_message.py` is legacy and not imported anywhere. It should be deleted or consolidated with `communication/Message.py` (tracked in the README TODO list)
+- If the MCB reboots or UART disconnects, `comm_hub` crashes. It should catch `SerialException` and attempt reconnection (also in the TODO list)

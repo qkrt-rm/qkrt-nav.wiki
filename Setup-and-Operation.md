@@ -1,6 +1,6 @@
 # Setup and Operation
 
-Everything needed to set up a dev machine, bring up the physical robot, and run the stack. Before touching hardware, also read the [README](https://github.com/qkrt-rm/qkrt-nav#readme) — it holds the current status, the sign-verification checklist, and known bugs, which change with the code.
+Everything needed to set up a dev machine, bring up the physical robot, and run the stack. Before touching hardware, also read the [README](https://github.com/qkrt-rm/qkrt-nav#readme). It holds the current status, the sign-verification checklist, and known bugs, which change with the code.
 
 ## Starting Up the Physical Robot
 
@@ -33,7 +33,7 @@ cd qkrt-nav
 
 - Mini PC: Nvidia Jetson, flashed with Ubuntu 22.04.5 LTS
 - MCB firmware branch: `feat/auto_nav_comms_working`
-- LiDAR serial assignments: `/dev/ttyUSB0` (left?) and `/dev/ttyUSB1` (right?) — verify with `ls /dev/ttyUSB*`
+- LiDAR serial assignments: `/dev/ttyUSB0` (left?) and `/dev/ttyUSB1` (right?). Verify with `ls /dev/ttyUSB*`
 
 ## Dependency Installation
 
@@ -46,7 +46,7 @@ sudo rosdep init   # skip if already done
 rosdep update
 rosdep install --from-paths src --ignore-src -r -y
 
-# pyserial is not in rosdep — install manually
+# pyserial is not in rosdep, install manually
 pip3 install pyserial
 ```
 
@@ -99,7 +99,7 @@ Set your ROS domain ID to match the Jetson (add to `~/.bashrc` to make it perman
 export ROS_DOMAIN_ID=67
 ```
 
-Open RViz locally — much better performance than running it on the Jetson:
+Open RViz locally for much better performance than running it on the Jetson:
 
 ```bash
 rviz2 -d /local-path-to/src/sentry_description/rviz/sentry_config.rviz
@@ -145,4 +145,4 @@ To SLAM a new room, save the map, switch to AMCL, and converge the particle filt
 
 ### Before trusting autonomy on hardware
 
-Work through the [README's VERIFY THESE SIGNS checklist](https://github.com/qkrt-rm/qkrt-nav#verify-these-signs-on-real-hardware) item by item — several sign conventions have not been confirmed on the physical robot since the last refactor.
+Work through the [README's VERIFY THESE SIGNS checklist](https://github.com/qkrt-rm/qkrt-nav#verify-these-signs-on-real-hardware) item by item. Several sign conventions have not been confirmed on the physical robot since the last refactor.

@@ -10,7 +10,7 @@ sentry_bringup/
 │   └── lidar.launch.py
 ├── config/
 │   ├── laser_merger.yaml           # Merged scan output parameters
-│   ├── rplidar_a1_1.yaml           # (legacy — RPLiDAR configs, now unused)
+│   ├── rplidar_a1_1.yaml           # (legacy RPLiDAR configs, now unused)
 │   └── rplidar_a1_2.yaml
 └── scripts/
     ├── laser_merger.py             # Merges two LiDAR scans into /scan
@@ -36,15 +36,15 @@ The single entry point for bringing up the full robot on hardware. All subsystem
 
 **Node launch order:**
 
-1. `robot_state_publisher` — URDF → TF
-2. `comm_hub` — MCB serial bridge, subscribed to `/cmd_vel_rotated` (see [sentry_communication](sentry_communication))
-3. `cmd_vel_gimbal_rotator` — rotates `/cmd_vel` into turret frame, publishes `/cmd_vel_rotated`
-4. `ldlidar_ros2_node` ×2 (comment out `laser_driver_2` if the left cable is physically broken — see the README's current status section)
-5. `laser_merger` — merges scans into `/scan`
-6. `teleop_twist_keyboard` — opens in a new `xterm` window
-7. `global_localization` (sub-launch) — SLAM or AMCL
-8. `local_localization` (sub-launch) — EKF + IMU compensator
-9. `navigation` (sub-launch) — Nav2 stack + battery mission (if enabled)
+1. `robot_state_publisher`: URDF → TF
+2. `comm_hub`: MCB serial bridge, subscribed to `/cmd_vel_rotated` (see [sentry_communication](sentry_communication))
+3. `cmd_vel_gimbal_rotator`: rotates `/cmd_vel` into turret frame, publishes `/cmd_vel_rotated`
+4. `ldlidar_ros2_node` ×2 (comment out `laser_driver_2` if the left cable is physically broken, see the README's current status section)
+5. `laser_merger`: merges scans into `/scan`
+6. `teleop_twist_keyboard`: opens in a new `xterm` window
+7. `global_localization` (sub-launch): SLAM or AMCL
+8. `local_localization` (sub-launch): EKF + IMU compensator
+9. `navigation` (sub-launch): Nav2 stack + battery mission (if enabled)
 10. `rviz2` (if `display:=true`)
 
 Common invocations live in [Setup and Operation § Running](Setup-and-Operation#running).
@@ -60,7 +60,7 @@ ros2 launch sentry_bringup simulated_robot.launch.py use_battery_mission:=true
 
 ## laser_merger.py
 
-Subscribes to `/scan_left` and `/scan_right` from the two LD19s and publishes a single merged `/scan` at 20 Hz. The non-trivial part is **deskewing** — a LiDAR spinning at 10 Hz takes ~100 ms per revolution, during which the robot and turret have moved. Without correction, each ray was captured from a different physical position, smearing obstacles and corrupting SLAM.
+Subscribes to `/scan_left` and `/scan_right` from the two LD19s and publishes a single merged `/scan` at 20 Hz. The non-trivial part is **deskewing**: a LiDAR spinning at 10 Hz takes ~100 ms per revolution, during which the robot and turret have moved. Without correction, each ray was captured from a different physical position, smearing obstacles and corrupting SLAM.
 
 **Deskewing method:** for each ray, the node looks up the TF from the laser frame at the exact time that ray was captured, transforming it into the `base_link` frame at the latest available time. It uses `odom` as a bridge frame so it accounts for both turret rotation (via the `gimbal_joint` TF) and robot body translation.
 
@@ -70,7 +70,7 @@ Subscribes to `/scan_left` and `/scan_right` from the two LD19s and publishes a 
 |---|---|---|
 | `full` | TF lookup bridged through odom at exact ray time | Turret rotation + body motion |
 | `turret` | TF lookup at exact ray time (no bridge) | Turret rotation only |
-| `latest` | TF lookup at time=0 (newest available) | Nothing — one static transform per scan |
+| `latest` | TF lookup at time=0 (newest available) | Nothing; one static transform per scan |
 
 **LD19 scan direction note:** with `laser_scan_dir: True` in the driver, index 0 is the last-captured ray and index N-1 is the first. Interpolation alpha accounts for this.
 
@@ -94,10 +94,10 @@ Known issues with deskewing (phantom walls at high rotation speed, fallback to `
 
 Sits between Nav2 and the MCB on the real robot only (not used in sim). Nav2 plans paths relative to the chassis (`base_link`), but the MCB expects velocity commands relative to the turret direction. This node does the coordinate conversion.
 
-If the turret is pointing 90° left of the chassis and Nav2 says "go forward at 0.5 m/s", the MCB needs to hear "strafe left at 0.5 m/s" so the robot actually moves in the direction the turret is pointing. That's what this does — it reads the current `gimbal_joint` angle from `/joint_states` and rotates the velocity vector accordingly. The comment block at the top of the file explains the 2D rotation matrix it uses — it is genuinely a good read.
+If the turret is pointing 90° left of the chassis and Nav2 says "go forward at 0.5 m/s", the MCB needs to hear "strafe left at 0.5 m/s" so the robot actually moves in the direction the turret is pointing. That's what this does: it reads the current `gimbal_joint` angle from `/joint_states` and rotates the velocity vector accordingly. The comment block at the top of the file explains the 2D rotation matrix it uses, and it is genuinely a good read.
 
 **Topic flow:** `/cmd_vel` (Nav2) → this node → `/cmd_vel_rotated` → `comm_hub` → MCB
 
-**Signs need to be verified on hardware** — see the [README's VERIFY THESE SIGNS section](https://github.com/qkrt-rm/qkrt-nav#verify-these-signs-on-real-hardware) before trusting this on the real robot.
+**Signs need to be verified on hardware**, see the [README's VERIFY THESE SIGNS section](https://github.com/qkrt-rm/qkrt-nav#verify-these-signs-on-real-hardware) before trusting this on the real robot.
 
 Theory: [Path Execution § Output](Path-Execution#output).

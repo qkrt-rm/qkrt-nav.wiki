@@ -10,13 +10,13 @@ This section talks about the execution of the newly planned path. Mobile robots 
 
 This is a complex topic, so let's start with the output. Once a motion planner has performed its calculations, it outputs a simple velocity command on the topic `/cmd_vel`. Note that this is also the **final output** of our Nav2 system. For our purposes, we only send the x and y velocity commands, and rotation `[x y r]`, as the robot cannot move in the z direction (unless someone wants to find a way to make it jump). We then send this command out from the Jetson and into the main circuit board (MCB) via serial communication. The MCB handles the firmware and physical execution of these commands.
 
-**Note: this feature here is the whole goal of our team — to send the velocity command autonomously instead of using a joystick.**
+**Note: this feature here is the whole goal of our team: to send the velocity command autonomously instead of using a joystick.**
 
 > **In our codebase:** this handoff is real, findable code. On the Jetson side, `NavSubscriber` inside `comm_hub.py` listens for the velocity command and immediately packs it into a DJI serial frame for the MCB. One extra wrinkle on the real robot: Nav2's commands are relative to the chassis, but our MCB expects them relative to the TURRET. So a small node called `cmd_vel_gimbal_rotator.py` sits in the middle and rotates the velocity vector by the current turret angle. The full flow is:
 >
 > `Nav2 → /cmd_vel → cmd_vel_gimbal_rotator → /cmd_vel_rotated → comm_hub → MCB`
 >
-> See [sentry_communication](sentry_communication) and [sentry_bringup § cmd_vel_gimbal_rotator](sentry_bringup#cmd_vel_gimbal_rotatorpy). The comment block at the top of the rotator file explains why it exists and the 2D rotation matrix it uses — it is genuinely a good read.
+> See [sentry_communication](sentry_communication) and [sentry_bringup § cmd_vel_gimbal_rotator](sentry_bringup#cmd_vel_gimbal_rotatorpy). The comment block at the top of the rotator file explains why it exists and the 2D rotation matrix it uses, and it is genuinely a good read.
 
 ### The Execution Loop
 
@@ -32,7 +32,7 @@ In addition to the motion planning loop, a larger, slower outer loop exists. Let
 
 ![Figure 8: Full path planning and execution loop](images/fig08-planning-execution-loop.png)
 
-*Figure 8: Diagram of the full path planning and execution loop (borrowed — see [image credits](Home#image-credits))*
+*Figure 8: Diagram of the full path planning and execution loop (borrowed, see [image credits](Home#image-credits))*
 
 ## Path Following: PID Loop
 
@@ -77,7 +77,7 @@ For the robot to actually execute and follow the path calculated by the planner,
 
 Once all these are running, the optimal path is continuously calculated and the controller iteratively follows the path.
 
-> **In our codebase:** confession — we do not actually run a PID loop. Our custom controller computes the velocity command directly from geometry. The closest thing to a P-term is "approach velocity scaling": inside `approach_velocity_scaling_dist` of the goal, speed scales down linearly with the remaining distance, like a proportional controller for stopping smoothly. See [omni_pursuit_controller](omni_pursuit_controller).
+> **In our codebase:** confession: we do not actually run a PID loop. Our custom controller computes the velocity command directly from geometry. The closest thing to a P-term is "approach velocity scaling": inside `approach_velocity_scaling_dist` of the goal, speed scales down linearly with the remaining distance, like a proportional controller for stopping smoothly. See [omni_pursuit_controller](omni_pursuit_controller).
 >
 > The "correctly matched coordinate frames" bullet above, however, is VERY real. Our controller had a bug where the robot's pose (in the `odom` frame) was compared directly against the path (in the `map` frame), and every time `map→odom` drifted, the commanded direction flipped and the robot jittered back and forth. The fix (transforming the pose into the plan's frame first) is documented in a big comment in `omni_pursuit_controller.cpp`. Read it and learn from our pain.
 
@@ -101,11 +101,11 @@ Another advantage is its ability to be dynamic and adapt to changing environment
 
 ![Figure 9: DWA algorithm](images/fig09-dwa-algorithm.png)
 
-*Figure 9: Visual depiction of the DWA algorithm (borrowed — see [image credits](Home#image-credits))*
+*Figure 9: Visual depiction of the DWA algorithm (borrowed, see [image credits](Home#image-credits))*
 
-Nav2 has a DWB controller plugin, so nobody needs to write this by hand — you only need to tune the plugin. Plugin tuning can be found in the official Nav2 documentation.
+Nav2 has a DWB controller plugin, so nobody needs to write this by hand; you only need to tune the plugin. Plugin tuning can be found in the official Nav2 documentation.
 
-> **In our codebase — plot twist, we don't use DWB:** history lesson — DWB was the plan when this guide was written, but we ended up writing our own controller instead: the **OmniPursuitController**, a holonomic "pure pursuit" controller. How it works, in one breath: find the closest point on the path, look 0.5 m further ahead along it, and drive straight toward that point at a fixed speed, slowing down near the goal. Because we are omni-drive, it never rotates the chassis — `angular.z` is always 0, and the turret aims independently. No sampling hundreds of trajectories like DWA; just chase a point that keeps sliding along the path. Full details and tuning knobs: [omni_pursuit_controller](omni_pursuit_controller). Please note that this controller is subject to change in the future.
+> **In our codebase (plot twist, we don't use DWB):** DWB was the plan when this guide was written, but we ended up writing our own controller instead: the **OmniPursuitController**, a holonomic "pure pursuit" controller. How it works, in one breath: find the closest point on the path, look 0.5 m further ahead along it, and drive straight toward that point at a fixed speed, slowing down near the goal. Because we are omni-drive, it never rotates the chassis; `angular.z` is always 0, and the turret aims independently. No sampling hundreds of trajectories like DWA; just chase a point that keeps sliding along the path. Full details and tuning knobs: [omni_pursuit_controller](omni_pursuit_controller). Please note that this controller is subject to change in the future.
 
 ---
 

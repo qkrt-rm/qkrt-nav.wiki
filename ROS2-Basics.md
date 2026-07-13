@@ -20,7 +20,7 @@ Below is a very nice diagram of the levels of abstraction of ROS2.
 
 ![Figure 1: ROS2 Architecture from high-to-low level](images/fig01-ros2-architecture.png)
 
-*Figure 1: ROS2 architecture from high-to-low level (borrowed — see [image credits](Home#image-credits))*
+*Figure 1: ROS2 architecture from high-to-low level (borrowed, see [image credits](Home#image-credits))*
 
 The highest level is ROS2 user applications (RViz, etc), while the lowest level includes DDS communication protocols. In practice, this looks something like:
 
@@ -40,7 +40,7 @@ For a tour of all seven of our packages, see [System Architecture](System-Archit
 
 ### ROS2 Communication
 
-ROS2 uses nodes to launch the scripts we program. These nodes then communicate over topics, services, and sometimes actions. Read more about these communication protocols in the official docs: [Understanding nodes — ROS 2 Humble documentation](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Nodes/Understanding-ROS2-Nodes.html)
+ROS2 uses nodes to launch the scripts we program. These nodes then communicate over topics, services, and sometimes actions. Read more about these communication protocols in the official docs: [Understanding nodes, ROS 2 Humble documentation](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Nodes/Understanding-ROS2-Nodes.html)
 
 Go through understanding nodes, topics, services, actions, and launching nodes. Every script that you write inherits from the node class which is written and maintained by ROS. When your script gets wrapped in a ROS node, it can access the functionalities of topics, services, and actions. Within each node, you can publish and subscribe to any topic/service.
 
@@ -48,11 +48,11 @@ Go through understanding nodes, topics, services, actions, and launching nodes. 
 
 Quick summary: Each ROS project uses a workspace to manage all files/folders/packages. Packages go in `/src`. To compile packages, we need colcon. Colcon is the ROS "compiler" that builds your workspace and compiles your code. Once you have a working workspace, you can run `colcon build` to compile the workspace and all packages and code.
 
-See: [Using colcon to build packages — ROS 2 Humble documentation](https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Colcon-Tutorial.html)
+See: [Using colcon to build packages, ROS 2 Humble documentation](https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Colcon-Tutorial.html)
 
 Go through the colcon, creating-a-workspace, and creating-a-package tutorials for more detail. You will learn here how to instantiate your own workspace and package, and to then compile it.
 
-> **In our codebase:** our workspace follows this exact structure — packages go in `/src`, and we build with:
+> **In our codebase:** our workspace follows this exact structure: packages go in `/src`, and we build with:
 >
 > ```bash
 > colcon build --symlink-install
@@ -117,7 +117,7 @@ and install terminator. Terminator is a terminal that holds multiple terminals. 
 
 ## Basic Coding Examples: Using Topics and Services
 
-See the official tutorials for basic coding examples: [Writing a simple publisher and subscriber (Python) — ROS 2 Humble documentation](https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html)
+See the official tutorials for basic coding examples: [Writing a simple publisher and subscriber (Python), ROS 2 Humble documentation](https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html)
 
 Go through publisher/subscriber and service/client in your language of choice. The code itself is explained much better there. However, here is all the boilerplate.
 
@@ -176,7 +176,7 @@ install(TARGETS
 
 Ensure to add the same dependencies to the XML file as well. Remember to source your terminal in a new window, and then you can use `ros2 run …`
 
-> **In our codebase:** for a real Python example of all this boilerplate, look at [sentry_communication](sentry_communication) — its `setup.py` declares `'comm_hub = sentry_communication.comm_hub:main'`, which is why `ros2 run sentry_communication comm_hub` works. For a real C++ example, look at [omni_pursuit_controller](omni_pursuit_controller)'s `CMakeLists.txt` (it builds a shared library instead of an executable because it is a plugin, but the boilerplate is the same idea).
+> **In our codebase:** for a real Python example of all this boilerplate, look at [sentry_communication](sentry_communication). Its `setup.py` declares `'comm_hub = sentry_communication.comm_hub:main'`, which is why `ros2 run sentry_communication comm_hub` works. For a real C++ example, look at [omni_pursuit_controller](omni_pursuit_controller)'s `CMakeLists.txt` (it builds a shared library instead of an executable because it is a plugin, but the boilerplate is the same idea).
 >
 > To add your own node: write the script inside an existing package, add an entry point to `setup.py`, add any new dependencies to `package.xml`, then `colcon build` and source. That is the whole loop.
 
@@ -195,7 +195,7 @@ Ensure to add the same dependencies to the XML file as well. Remember to source 
 
 Use **ctrl+C** to cancel all active processes in your terminal.
 
-> **In our codebase — topics worth echoing:** while debugging the robot, the topics you'll echo most often are `/cmd_vel` (the velocity command Nav2 wants), `/odom` (wheel odometry from the MCB), `/scan` (the merged lidar scan), `/joint_states` (wheel + turret joint angles — the turret angle lives here!), and `/battery_health` (battery level, used by the mission controller). The full producer/consumer table for every topic is in [System Architecture § Topic Map](System-Architecture#topic-map).
+> **In our codebase (topics worth echoing):** while debugging the robot, the topics you'll echo most often are `/cmd_vel` (the velocity command Nav2 wants), `/odom` (wheel odometry from the MCB), `/scan` (the merged lidar scan), `/joint_states` (wheel + turret joint angles; the turret angle lives here!), and `/battery_health` (battery level, used by the mission controller). The full producer/consumer table for every topic is in [System Architecture § Topic Map](System-Architecture#topic-map).
 
 ## RVIZ2
 

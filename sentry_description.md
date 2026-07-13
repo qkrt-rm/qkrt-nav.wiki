@@ -1,6 +1,6 @@
 # sentry_description
 
-The URDF/Xacro robot model, meshes, RViz configs, and Gazebo worlds. Purely a physical and material description of the robot — no logic lives here.
+The URDF/Xacro robot model, meshes, RViz configs, and Gazebo worlds. Purely a physical and material description of the robot. No logic lives here.
 
 ```
 sentry_description/
@@ -53,9 +53,9 @@ base_link
 
 ### Critical gimbal design
 
-`gimbal_joint` has `axis = [0,0,-1]` (**negative** Z). A CCW chassis spin should leave the turret stationary in the world — the negative axis combined with the sign convention in `comm_hub.py` ([sentry_communication](sentry_communication)) is what makes that happen. If the turret spins in the wrong direction in RViz during a chassis rotation, check this axis and those signs **together**.
+`gimbal_joint` has `axis = [0,0,-1]` (**negative** Z). A CCW chassis spin should leave the turret stationary in the world. The negative axis combined with the sign convention in `comm_hub.py` ([sentry_communication](sentry_communication)) is what makes that happen. If the turret spins in the wrong direction in RViz during a chassis rotation, check this axis and those signs **together**.
 
-A fixed yaw misalignment between chassis and turret at launch is README Known Bug #5 — the fix involves tweaking the `rpy` yaw in `gimbal_joint`'s `<origin>`.
+A fixed yaw misalignment between chassis and turret at launch is README Known Bug #5; the fix involves tweaking the `rpy` yaw in `gimbal_joint`'s `<origin>`.
 
 ### LiDAR placement
 

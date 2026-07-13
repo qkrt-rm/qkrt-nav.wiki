@@ -27,9 +27,9 @@ Remember that these frames store positional data. For example, I could say that 
 
 If RViz is throwing a hissy fit and telling you that a TF transformation is broken, it means the translational data doesn't exist, is not being published, or is not being published correctly/recognized.
 
-> **In our codebase:** our TF tree is a textbook example of this section — the chain is `map → odom → base_link → gimbal_link → (supports) → turret_link → lidars and IMU`. Note the plot twist: our lidars and IMU are mounted on the **turret** side of the tree, not the chassis, so every sensor reading depends on the current turret angle. Three different nodes publish the three main arrows of the tree — see [System Architecture § TF Tree](System-Architecture#tf-tree) for who publishes what, and [sentry_description](sentry_description) for the full frame hierarchy.
+> **In our codebase:** our TF tree is a textbook example of this section. The chain is `map → odom → base_link → gimbal_link → (supports) → turret_link → lidars and IMU`. Note the plot twist: our lidars and IMU are mounted on the **turret** side of the tree, not the chassis, so every sensor reading depends on the current turret angle. Three different nodes publish the three main arrows of the tree, see [System Architecture § TF Tree](System-Architecture#tf-tree) for who publishes what, and [sentry_description](sentry_description) for the full frame hierarchy.
 >
-> To see the tree yourself, run `ros2 run tf2_tools view_frames` and open the generated PDF. When RViz throws its hissy fit about broken transforms, it is almost always one of the three publishers not running — Known Bugs #6 and #7 in the [README](https://github.com/qkrt-rm/qkrt-nav#known-bugs) walk you through figuring out which.
+> To see the tree yourself, run `ros2 run tf2_tools view_frames` and open the generated PDF. When RViz throws its hissy fit about broken transforms, it is almost always one of the three publishers not running; Known Bugs #6 and #7 in the [README](https://github.com/qkrt-rm/qkrt-nav#known-bugs) walk you through figuring out which.
 
 ## URDF and Xacro
 
@@ -39,11 +39,11 @@ Links are the building blocks of the robot and can be customized to a certain sh
 
 When defining a link, the centre of mass is by default at `xyz = "0 0 0"`. You can change this, but it's best to keep it like that. You can also define the `rpy = "R P Y"` (roll pitch yaw), which is the orientation of the link **relative to itself**.
 
-Joints are defined by a parent link and a child link. For example: `base_link` (the parent) is a square, and `robo_arm_link` (the child) is a rectangular prism. A joint allows me to define the position and orientation of the child link **relative to the parent link**. It also allows me to assign kinematic properties (sliding and rotation), but this is optional. See the official docs for all information about URDF and Xacro: [URDF — ROS 2 Humble documentation](https://docs.ros.org/en/humble/Tutorials/Intermediate/URDF/URDF-Main.html)
+Joints are defined by a parent link and a child link. For example: `base_link` (the parent) is a square, and `robo_arm_link` (the child) is a rectangular prism. A joint allows me to define the position and orientation of the child link **relative to the parent link**. It also allows me to assign kinematic properties (sliding and rotation), but this is optional. See the official docs for all information about URDF and Xacro: [URDF, ROS 2 Humble documentation](https://docs.ros.org/en/humble/Tutorials/Intermediate/URDF/URDF-Main.html)
 
 The docs do a better job, but Xacro stands for XML Macro, and it is a preprocessor for URDF. It allows you to define macros so you can build a part, such as a wheel, and reuse it multiple times. For example, if I were building a car, I would write a Xacro macro for a wheel, and then instantiate it four times. You can also use Xacro to add variable names and do math.
 
-> **In our codebase:** our entire robot is described in `src/sentry_description/urdf/sentry_description.urdf.xacro`. All dimensions are declared once as Xacro properties and reused everywhere, so if the mechanical team changes a dimension, you change ONE line. The most important joint in the whole file is `gimbal_joint`, connecting the chassis to the turret — its `axis="0 0 -1"` (negative z) is intentional and load-bearing. See [sentry_description](sentry_description) for the full breakdown, including the frame hierarchy and why that axis matters.
+> **In our codebase:** our entire robot is described in `src/sentry_description/urdf/sentry_description.urdf.xacro`. All dimensions are declared once as Xacro properties and reused everywhere, so if the mechanical team changes a dimension, you change ONE line. The most important joint in the whole file is `gimbal_joint`, connecting the chassis to the turret. Its `axis="0 0 -1"` (negative z) is intentional and load-bearing. See [sentry_description](sentry_description) for the full breakdown, including the frame hierarchy and why that axis matters.
 
 ## Gazebo
 
@@ -63,7 +63,7 @@ gazebo /path_to_gazebo_world.sdf
 > ros2 launch sentry_bringup simulated_robot.launch.py
 > ```
 >
-> In sim, Gazebo replaces a chunk of the real robot: a planar-move plugin moves the robot and publishes `/odom`, and a joint-state plugin publishes `/joint_states`. This is why `comm_hub` does not run in simulation — there is no MCB to talk to. A small helper (`sim_comm_hub_bridge.py` in [sentry_localization](sentry_localization)) fills in the gaps so the rest of the stack cannot tell the difference. See [sentry_description § Gazebo](sentry_description#gazebo-integration).
+> In sim, Gazebo replaces a chunk of the real robot: a planar-move plugin moves the robot and publishes `/odom`, and a joint-state plugin publishes `/joint_states`. This is why `comm_hub` does not run in simulation, since there is no MCB to talk to. A small helper (`sim_comm_hub_bridge.py` in [sentry_localization](sentry_localization)) fills in the gaps so the rest of the stack cannot tell the difference. See [sentry_description § Gazebo](sentry_description#gazebo-integration).
 
 ---
 

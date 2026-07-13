@@ -1,6 +1,6 @@
 # sentry_navigation
 
-Answers "where am I going?" — all the Nav2 server configs, behavior trees, and mission logic.
+Answers "where am I going?" with all the Nav2 server configs, behavior trees, and mission logic.
 
 ```
 sentry_navigation/
@@ -9,7 +9,7 @@ sentry_navigation/
 │   ├── planner_server.yaml     # SmacPlanner2D global planner + global costmap
 │   ├── bt_navigator.yaml
 │   ├── smoother_server.yaml
-│   └── behavior_server.yaml    # (config exists, server not launched — see below)
+│   └── behavior_server.yaml    # (config exists, server not launched, see below)
 ├── behavior_tree/
 │   ├── simple_navigation.xml       # Nav2 BT used by the mission controller
 │   └── replanning_navigation.xml
@@ -43,11 +43,11 @@ Configured in `planner_server.yaml`. Our planner is **SmacPlanner2D**, an A\*-ba
 plugin: "nav2_smac_planner/SmacPlanner2D"
 ```
 
-The interesting knobs: `expected_planner_frequency: 2.0` (how often we replan), `tolerance: 0.10` (how close to the goal the path must end), and `cost_penalty` (how strongly the planner avoids high-cost cells near obstacles). If you ever want to try a different planner (NavFn uses Dijkstra, for example), you swap this one plugin line and its parameters — zero code required.
+The interesting knobs: `expected_planner_frequency: 2.0` (how often we replan), `tolerance: 0.10` (how close to the goal the path must end), and `cost_penalty` (how strongly the planner avoids high-cost cells near obstacles). If you ever want to try a different planner (NavFn uses Dijkstra, for example), you swap this one plugin line and its parameters. Zero code required.
 
 ## Controller server
 
-Configured in `controller_server.yaml`. The controller plugin is our own **OmniPursuitController** — full details and tuning knobs on the [omni_pursuit_controller](omni_pursuit_controller) page.
+Configured in `controller_server.yaml`. The controller plugin is our own **OmniPursuitController**: full details and tuning knobs on the [omni_pursuit_controller](omni_pursuit_controller) page.
 
 ## Costmaps, footprint, and keepout
 
@@ -58,7 +58,7 @@ plugins: ["obstacle_layer", "inflation_layer"]                  # local
 plugins: ["static_layer", "obstacle_layer", "inflation_layer"]  # global
 ```
 
-The local costmap has no static layer — it only trusts live lidar.
+The local costmap has no static layer. It only trusts live lidar.
 
 Our robot footprint is a real polygon (an octagon, because our chassis is roughly a square with clipped corners), declared in **both** files:
 
@@ -68,7 +68,7 @@ footprint: "[[0.30, 0.24], [0.24, 0.30], [-0.24, 0.30], …]"
 
 On top of the footprint, obstacles are inflated by `inflation_radius: 0.45` with a `cost_scaling_factor` controlling the falloff ([theory](Costmaps-and-Obstacle-Avoidance#inflation-layer)). If the robot keeps clipping walls, increase the inflation radius; if it refuses to drive through gaps it should fit through, decrease it. **Remember to change footprint/inflation values in BOTH files.**
 
-**Keepout filter:** launching with `use_keepout:=true` loads a keepout mask (painted `.pgm` in [sentry_localization § Maps](sentry_localization#maps)) into the costmaps. This is how we stop the robot from pathing into places it technically fits but really should not go. Set `use_keepout:=false` when testing outside the arena.
+**Keepout filter:** launching with `use_keepout:=true` makes `navigation.launch.py` start two extra lifecycle nodes, a `keepout_mask_server` serving the painted mask (`.pgm` in [sentry_localization § Maps](sentry_localization#maps)) on `/keepout_mask` and a `keepout_filter_info_server` publishing `/costmap_filter_info`, which the `KeepoutFilter` in both costmaps consumes. This is how we stop the robot from pathing into places it technically fits but really should not go. Keepout zones are stamped at cost 200 rather than lethal, and a `filter_inflation` pass with a steep falloff keeps paths off the zone edges. Full explanation: [Costmaps § Keepout Filter](Costmaps-and-Obstacle-Avoidance#keepout-filter). Set `use_keepout:=false` when testing outside the arena.
 
 ## Behavior trees
 
@@ -83,7 +83,7 @@ Live in `behavior_tree/`. The one we actually run is `simple_navigation.xml` (`n
 </PipelineSequence>
 ```
 
-Reading it with the [Behavior Trees](Behavior-Trees) page: `PipelineSequence` keeps both children ticking; `RateController` limits replanning to once per second; `{goal}` and `{path}` are ports connected through the blackboard — `ComputePathToPose` writes `{path}`, `FollowPath` reads it. The whole thing is wrapped in a `RecoveryNode` that retries up to 6 times, clearing costmaps between attempts.
+Reading it with the [Behavior Trees](Behavior-Trees) page: `PipelineSequence` keeps both children ticking; `RateController` limits replanning to once per second; `{goal}` and `{path}` are ports connected through the blackboard: `ComputePathToPose` writes `{path}`, `FollowPath` reads it. The whole thing is wrapped in a `RecoveryNode` that retries up to 6 times, clearing costmaps between attempts.
 
 To change how the robot behaves: edit the XML (or build it visually in Groot2 and export). **One catch:** every node type you use must be listed in `plugin_lib_names` in `bt_navigator.yaml`, or the tree will fail to load. Compare `replanning_navigation.xml` against `simple_navigation.xml` for a slightly fancier example.
 
@@ -113,7 +113,7 @@ ros2 launch sentry_bringup real_robot.launch.py use_battery_mission:=true center
 
 It decides WHERE to go; Nav2 figures out HOW. That split (mission logic vs. navigation) is exactly where you would plug in smarter competition strategies.
 
-**Plugging in real battery data:** replace `battery_health_publisher.py` with a node that reads your actual battery sensor and publishes a `Float32` to `/battery_health`. The mission controller doesn't care where the number comes from — just that it arrives on that topic in the 0–100 range.
+**Plugging in real battery data:** replace `battery_health_publisher.py` with a node that reads your actual battery sensor and publishes a `Float32` to `/battery_health`. The mission controller doesn't care where the number comes from, just that it arrives on that topic in the 0–100 range.
 
 **The dummy publisher (`battery_health_publisher.py`):** for testing only. Publishes a triangle wave that goes 100 → 0 → 100 over 40 seconds, crossing the 50% threshold every 10 seconds. This lets you watch the robot switch targets back and forth in simulation without needing real hardware.
 

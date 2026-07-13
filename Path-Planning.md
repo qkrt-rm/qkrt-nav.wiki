@@ -20,15 +20,15 @@ To properly plan, we need a simplified, black and white map. Obstacles would be 
 
 *Figure 2: Example of a simplified map*
 
-To know if the robot can fit in or through a specific area, we can create a **robot footprint**. This footprint can be a polygon of any shape/size so long as it somewhat accurately represents the robot geometry. A circular robot can be simplified with a single **robot radius** parameter — handy for us, since the robot beyblades (spins around while moving, to make our target plates harder to hit) and sweeps out a circle.
+To know if the robot can fit in or through a specific area, we can create a **robot footprint**. This footprint can be a polygon of any shape/size so long as it somewhat accurately represents the robot geometry. A circular robot can be simplified with a single **robot radius** parameter. Handy for us, since the robot beyblades (spins around while moving, to make our target plates harder to hit) and sweeps out a circle.
 
 Alternatively, we can increase the size of the robot by doing the reverse: we can inflate all obstacles by the same robot radius we declare, thus creating an inflated version of our black and white map. This is called the **configuration space**. With our inflated map, any white point on the map now **guarantees** that the robot can move through there. Below, Figure 3 shows the transformation of a workspace into a configuration space.
 
 ![Figure 3: Physical-to-configuration space conversion](images/fig03-configuration-space.png)
 
-*Figure 3: Example of physical-to-configuration space conversion (borrowed — see [image credits](Home#image-credits))*
+*Figure 3: Example of physical-to-configuration space conversion (borrowed, see [image credits](Home#image-credits))*
 
-> **In our codebase:** we do BOTH of the tricks described above. Our robot footprint is a real polygon (an octagon, because our chassis is roughly a square with clipped corners), declared in the costmap configs, and on top of that we inflate all obstacles by an `inflation_radius` of 0.45 m. If the robot keeps clipping walls, increase the inflation radius; if it refuses to drive through gaps it should fit through, decrease it. The values live in TWO files and must be changed in both — see [sentry_navigation § Costmaps](sentry_navigation#costmaps-footprint-and-keepout).
+> **In our codebase:** we do BOTH of the tricks described above. Our robot footprint is a real polygon (an octagon, because our chassis is roughly a square with clipped corners), declared in the costmap configs, and on top of that we inflate all obstacles by an `inflation_radius` of 0.45 m. If the robot keeps clipping walls, increase the inflation radius; if it refuses to drive through gaps it should fit through, decrease it. The values live in TWO files and must be changed in both, see [sentry_navigation § Costmaps](sentry_navigation#costmaps-footprint-and-keepout).
 
 ## Theory: Function Sampling, Graphs
 
@@ -66,11 +66,11 @@ In Nav2, this is stored as a **single vector**, where each `[row, column]` is st
 
 ![Figure 6: Occupancy grid example](images/fig06-occupancy-grid.png)
 
-*Figure 6: Occupancy grid example (borrowed — see [image credits](Home#image-credits))*
+*Figure 6: Occupancy grid example (borrowed, see [image credits](Home#image-credits))*
 
 Note that editing or creating an occupancy grid is typically done in photo editing software.
 
-> **In our codebase:** our occupancy grids live in `src/sentry_localization/maps/`. Each map is a pair of files: a `.pgm` (literally just a grayscale image of the arena) and a `.yaml` describing it (resolution in meters-per-pixel, origin, occupancy thresholds). Open one of the `.pgm` files in GIMP and you will recognize Figure 2 immediately. The "editing in photo editing software" line above is accurate — our keepout masks were made by painting zones onto a copy of the map. See [sentry_localization § Maps](sentry_localization#maps) for the map-saving workflow.
+> **In our codebase:** our occupancy grids live in `src/sentry_localization/maps/`. Each map is a pair of files: a `.pgm` (literally just a grayscale image of the arena) and a `.yaml` describing it (resolution in meters-per-pixel, origin, occupancy thresholds). Open one of the `.pgm` files in GIMP and you will recognize Figure 2 immediately. The "editing in photo editing software" line above is accurate: our keepout masks were made by painting zones onto a copy of the map. See [sentry_localization § Maps](sentry_localization#maps) for the map-saving workflow.
 
 ## Path Planning Algorithms
 
@@ -78,7 +78,7 @@ Once the occupancy grid has been set up and we have the robot's position, locati
 
 CS students or those that have taken data structures may be familiar with these algorithms, as they use priority queues and heuristics (branch and bound algorithms) to determine the optimal path.
 
-Note that we won't have to hard code this — Nav2's planner uses a mix of algorithms to determine the best path for us. This section is only for theory.
+Note that we won't have to hard code this. Nav2's planner uses a mix of algorithms to determine the best path for us. This section is only for theory.
 
 If you would like to see an actual implementation of these algorithms in ROS2, please contact the team lead and he will share his Udemy course examples.
 
@@ -86,7 +86,7 @@ If you would like to see an actual implementation of these algorithms in ROS2, p
 
 One of the servers used in the Nav2 navigation stack is the path planner server. This is the server that actually takes in the map data, current position, and desired goal position, and calculates a path. It then publishes a path on the `/path` topic. (For how servers work in general, see [Nav2 Architecture](Nav2-Architecture).)
 
-> **In our codebase:** our planner is **SmacPlanner2D**, an A\*-based planner, declared in `src/sentry_navigation/config/planner_server.yaml`. So the "mix of algorithms" mentioned above is, for us, specifically A\* on a 2D grid. If you ever want to try a different planner (NavFn uses Dijkstra, for example), you swap one plugin line and its parameters — zero code required. That is the beauty of Nav2 plugins. Interesting tuning knobs and the global costmap live in the same file — see [sentry_navigation § Planner](sentry_navigation#planner-server).
+> **In our codebase:** our planner is **SmacPlanner2D**, an A\*-based planner, declared in `src/sentry_navigation/config/planner_server.yaml`. So the "mix of algorithms" mentioned above is, for us, specifically A\* on a 2D grid. If you ever want to try a different planner (NavFn uses Dijkstra, for example), you swap one plugin line and its parameters. Zero code required. That is the beauty of Nav2 plugins. Interesting tuning knobs and the global costmap live in the same file, see [sentry_navigation § Planner](sentry_navigation#planner-server).
 
 ---
 

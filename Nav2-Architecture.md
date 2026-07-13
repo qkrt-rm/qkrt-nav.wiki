@@ -12,12 +12,12 @@ Lifecycle nodes use this concept for the following "node life" states: **unconfi
 
 - **Unconfigured:** default state when starting up the LCN. When the "configure" command is called, it moves to **inactive**
 - **Inactive:** the node initializes its components, including user-given parameters. It does not respond to any message or service requests at this time. Can move back to **unconfigured** via the "cleanup" command, and forward to the **active** state via the "activate" command
-- **Active:** this is the active state of the node — all message and service requests are processed and logic is written here. The "deactivate" command moves the node back into the **inactive** state
+- **Active:** this is the active state of the node. All message and service requests are processed and logic is written here. The "deactivate" command moves the node back into the **inactive** state
 - **Finalized:** when the "shutdown" command is called in any of the states, the FSM moves here. This is where the node is safely cleaned up and destroyed
 
 ![Figure 7: Lifecycle node diagram](images/fig07-lifecycle-node.png)
 
-*Figure 7: Diagram of a lifecycle node (borrowed — see [image credits](Home#image-credits))*
+*Figure 7: Diagram of a lifecycle node (borrowed, see [image credits](Home#image-credits))*
 
 The reason we use lifecycle nodes is because navigation is safety-critical and highly interdependent, and lifecycle nodes are the only ROS2 mechanism that lets Nav2 guarantee that "nothing moves until everything is ready" every time.
 
@@ -36,7 +36,7 @@ Lifecycle nodes can be controlled via the command line interface (CLI):
 
 > **In our codebase:** every Nav2 server we run (planner, controller, smoother, BT navigator) is a lifecycle node, and OUR lifecycle manager lives in `src/sentry_navigation/launch/navigation.launch.py` with `autostart: True`, meaning the manager walks every node through unconfigured → inactive → active for us at launch. **Important gotcha:** if you ever add a new Nav2 server, you MUST add its name to the `lifecycle_nodes` list in that launch file, or it will sit in the unconfigured state forever and silently do nothing. This is a classic "why is my robot not moving" bug. See [sentry_navigation § Lifecycle Manager](sentry_navigation#launch-and-the-lifecycle-manager).
 >
-> You can also see the lifecycle states from the inside: our C++ controller plugin implements `configure()`, `activate()`, `deactivate()` and `cleanup()` — those are the exact FSM transitions from Figure 7. See [omni_pursuit_controller](omni_pursuit_controller).
+> You can also see the lifecycle states from the inside: our C++ controller plugin implements `configure()`, `activate()`, `deactivate()` and `cleanup()`, which are the exact FSM transitions from Figure 7. See [omni_pursuit_controller](omni_pursuit_controller).
 
 ## Nav2 Map Server (nav2_map_server)
 
@@ -52,7 +52,7 @@ Note, this command requires an occupancy grid to be present, and Nav2 to be set 
 
 You should also be able to run `ros2 topic list` and `ros2 service list` and see that the correct things are running. If you do `ros2 topic echo /map`, you should see a bunch of numbers (occupancy grid) being posted.
 
-> **In our codebase:** we never run the map server by hand. `global_localization.launch.py` (in [sentry_localization](sentry_localization)) starts it automatically whenever we launch with `slam:=false`, and hands it the map `.yaml` from our maps folder. To create a new map, drive the robot around with SLAM running, then save it — the workflow is in [sentry_localization § Maps](sentry_localization#maps).
+> **In our codebase:** we never run the map server by hand. `global_localization.launch.py` (in [sentry_localization](sentry_localization)) starts it automatically whenever we launch with `slam:=false`, and hands it the map `.yaml` from our maps folder. To create a new map, drive the robot around with SLAM running, then save it. The workflow is in [sentry_localization § Maps](sentry_localization#maps).
 
 ## Quality of Service (QoS) Policies
 
@@ -62,7 +62,7 @@ This gets kind of complicated, but the reason we talk about this is because it c
 
 There are certain QoS protocols that are "better" than others. For example, sensors may use a "best effort" policy, while receivers use a "reliable" policy, where the "reliable" policy is superior to the "best effort" policy. This is due to the fact that sensors can drop readings sometimes, but the "reliable" policy requires every reading to be sent accurately. This causes an **incompatibility**, resulting in **no communication between the nodes**.
 
-The ROS2 documentation has summarized all of this info here: [Quality of Service settings — ROS 2 Humble documentation](https://docs.ros.org/en/humble/Concepts/Intermediate/About-Quality-of-Service-Settings.html)
+The ROS2 documentation has summarized all of this info here: [Quality of Service settings, ROS 2 Humble documentation](https://docs.ros.org/en/humble/Concepts/Intermediate/About-Quality-of-Service-Settings.html)
 
 Inside a publisher or subscriber, you can change the policies. For Python:
 
@@ -76,7 +76,7 @@ To check a topic's QoS policy, add the `--verbose` flag to `ros2 topic info /top
 
 If you use RViz, you can also change these parameters if you expand the menu for your `/map` subscriber.
 
-> **In our codebase:** we deal with this exact issue in `laser_merger.py` — the lidar drivers publish with "best effort" sensor QoS, so our subscriptions match it, but the merged `/scan` output is published as RELIABLE, because SLAM and the costmaps want dependable data. See [sentry_bringup § laser_merger](sentry_bringup#laser_mergerpy). If you ever write a node that subscribes to a sensor topic and mysteriously receives nothing, a QoS mismatch is suspect number one. Check with `ros2 topic info /scan --verbose` before tearing your hair out.
+> **In our codebase:** we deal with this exact issue in `laser_merger.py`: the lidar drivers publish with "best effort" sensor QoS, so our subscriptions match it, but the merged `/scan` output is published as RELIABLE, because SLAM and the costmaps want dependable data. See [sentry_bringup § laser_merger](sentry_bringup#laser_mergerpy). If you ever write a node that subscribes to a sensor topic and mysteriously receives nothing, a QoS mismatch is suspect number one. Check with `ros2 topic info /scan --verbose` before tearing your hair out.
 
 ## Nav2 Servers
 
@@ -86,7 +86,7 @@ The servers include:
 
 - **Planner** (see [Path Planning](Path-Planning#the-nav2-path-planning-server))
 - **Smoother** (smooths the planned path)
-- **Controller** (or motion planner — see [Path Execution](Path-Execution))
+- **Controller** (or motion planner, see [Path Execution](Path-Execution))
 - **Behavior server** (see [Behavior Trees](Behavior-Trees#nav2-behaviors-and-behavior-server))
 - **BT navigator** (see [Behavior Trees](Behavior-Trees#nav2-bt-navigator))
 
@@ -96,7 +96,7 @@ For each server, we have a YAML configuration file, allowing us to declare the p
 ros2 run [servers_package_name] [server_name] --ros-args --params-file [/path-to-config/server_name.yaml]
 ```
 
-> **In our codebase:** one YAML per server, all in `src/sentry_navigation/config/`. You never have to type that `ros2 run` command by hand — `navigation.launch.py` starts every server with its config attached. So the workflow for tuning navigation is: edit the YAML, relaunch, observe, repeat. See [sentry_navigation](sentry_navigation).
+> **In our codebase:** one YAML per server, all in `src/sentry_navigation/config/`. You never have to type that `ros2 run` command by hand; `navigation.launch.py` starts every server with its config attached. So the workflow for tuning navigation is: edit the YAML, relaunch, observe, repeat. See [sentry_navigation](sentry_navigation).
 
 ## Nav2 Plugins
 
@@ -108,7 +108,7 @@ In terms of process, you would go to the Nav2 documentation website and read up 
 
 ## Nav2 Lifecycle Manager
 
-The Nav2 servers are implemented as lifecycle nodes. This is why they can be started up independently. In order to launch and configure all lifecycle nodes correctly and in order, Nav2 has a lifecycle manager node which orchestrates this process. You typically activate this node in the launch file of your package — in our code, this is the `lifecycle_manager` node in `src/sentry_navigation/launch/navigation.launch.py`. See the gotcha in the lifecycle nodes section above.
+The Nav2 servers are implemented as lifecycle nodes. This is why they can be started up independently. In order to launch and configure all lifecycle nodes correctly and in order, Nav2 has a lifecycle manager node which orchestrates this process. You typically activate this node in the launch file of your package. In our code, this is the `lifecycle_manager` node in `src/sentry_navigation/launch/navigation.launch.py`. See the gotcha in the lifecycle nodes section above.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Autonomous navigation stack for a DJI RoboMaster-style omnidirectional sentry robot: a mecanum-wheeled platform with a decoupled turret/gimbal, two LiDAR sensors, an onboard IMU (mounted on the turret), and a custom serial link to the microcontroller board (MCB) running DJI firmware.
 
-This page is the practical counterpart to the [Full Stack Overview](Full-Stack-Overview) concept page — every topic and node spelled out.
+This page is the practical counterpart to the [Full Stack Overview](Full-Stack-Overview) concept page, with every topic and node spelled out.
 
 ## Stack Overview
 
@@ -14,7 +14,7 @@ This page is the practical counterpart to the [Full Stack Overview](Full-Stack-O
 | Sensing | 2× LDLiDAR LD19 (`/dev/ttyUSB0`, `/dev/ttyUSB1`) |
 | State estimation | `robot_localization` EKF fusing wheel odometry + turret-compensated IMU |
 | Global localization | SLAM Toolbox (mapping mode) or Nav2 AMCL (pre-built map mode) |
-| Navigation | Nav2 — SmacPlanner2D, custom `OmniPursuitController`, SmootherServer |
+| Navigation | Nav2: SmacPlanner2D, custom `OmniPursuitController`, SmootherServer |
 | Robot model | URDF/Xacro with a revolute `gimbal_joint` representing the decoupled turret |
 | Simulation | Gazebo Classic with planar-move and joint-state plugins |
 
@@ -30,7 +30,7 @@ All of our code lives in one ROS2 workspace (called `qkrt-nav` on the robot's Je
 | [sentry_navigation](sentry_navigation) | All the Nav2 server configs, behavior trees, and mission logic ("where am I going?") |
 | [sentry_communication](sentry_communication) | The serial bridge that talks to the MCB (the robot's main circuit board) |
 | [omni_pursuit_controller](omni_pursuit_controller) | Our custom Nav2 controller plugin, written in C++ |
-| `ldlidar_ros2` | Third-party driver for our two LD19 lidars — we didn't write this, don't touch it ([upstream repo](https://github.com/ldrobotSensorTeam/ldlidar_stl_ros2)) |
+| `ldlidar_ros2` | Third-party driver for our two LD19 lidars. We didn't write this, don't touch it ([upstream repo](https://github.com/ldrobotSensorTeam/ldlidar_stl_ros2)) |
 
 ```
 src/
@@ -59,8 +59,8 @@ MCB firmware (DJI C++)
   ├─ Parses DJI serial frames (0xA5 header, CRC-8/CRC-16)
   ├─ Publishes /odom         (mecanum forward kinematics from 4 wheel shaft rad/s)
   ├─ Publishes /imu          (linear accel + gyro + euler→quaternion orientation)
-  ├─ Publishes /turret       (yawPos, yawVel, pitchPos, pitchVel — debug/reference)
-  ├─ Publishes /wheel_speeds (raw wheel rad/s — debug)
+  ├─ Publishes /turret       (yawPos, yawVel, pitchPos, pitchVel; debug/reference)
+  ├─ Publishes /wheel_speeds (raw wheel rad/s; debug)
   ├─ Publishes /joint_states (gimbal_joint angle + pitch + wheel joints)
   │    ↳ gimbal angle is integrated from (gyro_z - omega) each frame
   │    ↳ this used to be done by turret_joint_state_publisher.py (now merged here)
@@ -135,7 +135,7 @@ MCB firmware (DJI C++)
 | `/imu` | `Imu` | `comm_hub` | `imu_turret_compensator` |
 | `/turret` | `Float32MultiArray` | `comm_hub` | (debug reference) |
 | `/wheel_speeds` | `Float32MultiArray` | `comm_hub` | (debug) |
-| `/mcb_odom` | `Float32MultiArray` | `comm_hub` | (debug — all 17 floats raw) |
+| `/mcb_odom` | `Float32MultiArray` | `comm_hub` | (debug, all 17 floats raw) |
 | `/joint_states` | `JointState` | `comm_hub` (real) / Gazebo (sim) | `robot_state_publisher`, `imu_turret_compensator`, `cmd_vel_gimbal_rotator` |
 | `/imu_base_compensated` | `Imu` | `imu_turret_compensator` | EKF |
 | `/odometry/filtered` | `Odometry` | EKF | Nav2, SLAM/AMCL |
@@ -149,7 +149,7 @@ The chain is `map → odom → base_link → gimbal_link → (supports) → turr
 
 Different nodes are responsible for different arrows of the tree:
 
-- `map → odom` comes from SLAM Toolbox or AMCL (global localization — see [sentry_localization](sentry_localization))
+- `map → odom` comes from SLAM Toolbox or AMCL (global localization, see [sentry_localization](sentry_localization))
 - `odom → base_link` comes from the EKF (see `ekf.yaml`, `publish_tf: true`)
 - `base_link → everything else` comes from `robot_state_publisher`, which reads our URDF (see [sentry_description](sentry_description)) plus the `/joint_states` topic (the turret angle is published there by `comm_hub.py`)
 
@@ -159,6 +159,6 @@ To see the tree yourself, run:
 ros2 run tf2_tools view_frames
 ```
 
-and open the generated PDF. When RViz complains about broken transforms, it is almost always one of the three publishers above not running — Known Bugs #6 and #7 in the [README](https://github.com/qkrt-rm/qkrt-nav#known-bugs) walk you through figuring out which.
+and open the generated PDF. When RViz complains about broken transforms, it is almost always one of the three publishers above not running; Known Bugs #6 and #7 in the [README](https://github.com/qkrt-rm/qkrt-nav#known-bugs) walk you through figuring out which.
 
 Theory behind all of this: [TF, URDF and Gazebo](TF,-URDF-and-Gazebo) and [Localization](Localization).
