@@ -39,20 +39,20 @@ Based on watching other teams, here is the list of goals for this team (arbitrar
 
 1. Get Autonav working in general (Done) ✅ 
 2. Get Autonav working reliably (almost done) ✅?
-  * Navigates to center with high robot health, retreats back to base on low battery health
+    * Navigates to center with high robot health, retreats back to base on low battery health
 3. Get Autonav working on ramps (should be easier with a 3D lidar)
-  * Sentry can navigate over ramps easily and doesn't get stuck or fall over
+    * Sentry can navigate over ramps easily and doesn't get stuck or fall over
 4. Implement strafing (moving side to side)
-  * Navigates to center, moves left and right to avoid bullets, or moves in a custom pattern around the center (X shape, circle, etc)
+    * Navigates to center, moves left and right to avoid bullets, or moves in a custom pattern around the center (X shape, circle, etc)
 5. Implement **Shadow Mode**: Sentry identifies a robot on the field and maintains a fixed distance from it (e.g. 1 metre)
-  * Navigates to center, identifies robot, follows it while Aim team shoots at it
+    * Navigates to center, identifies robot, follows it while Aim team shoots at it
 6. Implement complex movement decisions. Fuse more data than just robot health, such as enemy robot health, bullets remaining? overheat status, etc.
-  * Sentry navigates to center and back based on more complex data, and performs better than just waiting for health to decrease. Sentry can easily switch between guarding the center, retreating, and attacking other robots
+    * Sentry navigates to center and back based on more complex data, and performs better than just waiting for health to decrease. Sentry can easily switch between guarding the center, retreating, and attacking other robots
 7. Implement **Smart Shadow Mode/Chase mode**: Sentry intelligently strafes while shadowing another robot
-  * Sentry can dynamically avoid shots from other robots while chasing them
+    * Sentry can dynamically avoid shots from other robots while chasing them
 8. Implement strategic positioning. Given the position and health of our own robots, the other robots, it can decide the best mode to be in and the best position to be on the map for maximum offense or defense
-  * Sentry can analyze the positions of our robots, other robots, their battery health, the walls and ramps of the arena, run calculations, and choose the most favorable outcome. Examples include, retreating, guarding the center, guarding our own robot that is low on health, shadowing the robot with the highest health, chasing the robot with the lowest health, etc. 
-  * ML/RL is probably the right approach 
+    * Sentry can analyze the positions of our robots, other robots, their battery health, the walls and ramps of the arena, run calculations, and choose the most favorable outcome. Examples include, retreating, guarding the center, guarding our own robot that is low on health, shadowing the robot with the highest health, chasing the robot with the lowest health, etc. 
+    * ML/RL is probably the right approach 
 9. **Full autonomous navigation on all 3 robots**: The ultimate goal of Autonav. A decentralized navigation system that's so heavily optimized that it beats having 2 human drivers. If we ever get here, good luck.
 
 
