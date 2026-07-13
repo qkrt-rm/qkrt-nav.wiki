@@ -1,5 +1,4 @@
-**[Home](Home)**
-
+**[Home](Home)** 
 **[Future Ideas](Future-Ideas)**
 
 **Concepts**
