@@ -44,10 +44,10 @@ Based on watching other teams, here is the list of goals for this team (arbitrar
     * Sentry can navigate over ramps easily and doesn't get stuck or fall over
 4. Implement strafing (moving side to side)
     * Navigates to center, moves left and right to avoid bullets, or moves in a custom pattern around the center (X shape, circle, etc)
-5. Implement **Shadow Mode**: Sentry identifies a robot on the field and maintains a fixed distance from it (e.g. 1 metre)
-    * Navigates to center, identifies robot, follows it while Aim team shoots at it
-6. Implement complex movement decisions. Fuse more data than just robot health, such as enemy robot health, bullets remaining? overheat status, etc.
+5. Implement complex movement decisions. Fuse more data than just robot health, such as enemy robot health, bullets remaining? overheat status, etc.
     * Sentry navigates to center and back based on more complex data, and performs better than just waiting for health to decrease. Sentry can easily switch between guarding the center, retreating, and attacking other robots
+6. Implement **Shadow Mode**: Sentry identifies a robot on the field and maintains a fixed distance from it (e.g. 1 metre)
+    * Navigates to center, identifies robot, follows it while Aim team shoots at it
 7. Implement **Smart Shadow Mode/Chase mode**: Sentry intelligently strafes while shadowing another robot
     * Sentry can dynamically avoid shots from other robots while chasing them
 8. Implement strategic positioning. Given the position and health of our own robots, the other robots, it can decide the best mode to be in and the best position to be on the map for maximum offense or defense
