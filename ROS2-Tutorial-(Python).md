@@ -1,6 +1,6 @@
 This page is designed to teach you the minimum you need to know to write and use code in ROS2. You will also gain an understanding of basic linux commands. By the end, you will have learned all of the basics, including how to create a workspace, package, and nodes, with the end result being a working publisher and a working subscriber node. You will also learn the commands to run the nodes and the minimum boilerplate needed to configure your package.
 
-Before starting this tutorial, reference [other page] to gain a conceptual understanding of ROS2. This tutorial will assume you have that knowledge. This tutorial is also written in **Python**. See [other page] for the **C++** version.
+Before starting this tutorial, see [ROS2 Basics](ROS2-Basics) to gain a conceptual understanding of ROS2. This tutorial will assume you have that knowledge. This tutorial is also written in **Python**. See [not yet developed] the **C++** version.
 
 **Let's Get Started!**
 
@@ -44,7 +44,7 @@ ros2 pkg create my_pkg --build-type ament_python --license Apache-2.0
 ```
 > This command creates a package with a Python build type. 
 
-Python packages can support and build only python nodes. The tradeoff is that the setup is much simpler. On the other hand, C++ Packages can run both C++ and Python nodes, however you must learn the basics of the **CMake**. Cmake is a build system generator which is used to essentially tell the C++ compiler what it needs to compile, and how to compile it. The basics of it are explained in [other doc], but it's not relevant for this tutorial. We will cover the python package setup in future steps.
+Python packages can support and build only python nodes. The tradeoff is that the setup is much simpler. On the other hand, C++ Packages can run both C++ and Python nodes, however you must learn the basics of the **CMake**. Cmake is a build system generator which is used to essentially tell the C++ compiler what it needs to compile, and how to compile it. The basics of it are explained in [ROS2 Basics](ROS2-Basics), but it's not relevant for this tutorial. We will cover the python package setup in future steps.
 
 Navigate to your package with
 ```cd my_pkg```
