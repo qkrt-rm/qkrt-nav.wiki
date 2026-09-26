@@ -251,5 +251,20 @@ In the second terminal run:
 
 You should now see that one node publishes your message and the other subscribes and outputs it. Hit `ctrl+c` to exit from the terminals.
 
+## Debugging and Helpful Tips
+
+| Command | What it does |
+|---|---|
+| `ros2 topic list` | shows all active ROS2 topics |
+| `ros2 node list` | shows all active ROS2 nodes |
+| `ros2 topic echo /topic_name` | outputs the data published to that topic. Add `--once` to get only the most recent message instead of a continuous stream. Add `--field` to return only the requested field (such as `--field angular_velocity.z`) |
+| `ros2 topic info /topic_name` | shows the number of publishers and subscribers currently active. Add `--verbose` to see QoS policies (see [Nav2 Architecture § QoS](Nav2-Architecture#quality-of-service-qos-policies)) |
+| `ros2 topic hz /topic_name` | shows the publishing frequency of a topic, in Hz |
+| `ros2 interface show interface_name` | shows the structure of data within a message. `interface_name` follows a structure of `collection/type/name`, for example the standard String message is `std_msgs/msg/String` |
+| `ros2 topic pub /topic_name interface_name "data"` | manually publishes data via terminal, where data matches the message type. Good for testing |
+| `ros2 service call …` | same as the above but with a service |
+
+Use **ctrl+C** to cancel all active processes in your terminal.
+
 # Congratulations!
 You've built ROS2 nodes from scratch.
