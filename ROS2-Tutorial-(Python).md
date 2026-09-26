@@ -47,10 +47,14 @@ ros2 pkg create my_pkg --build-type ament_python --license Apache-2.0
 Python packages can support and build only python nodes. The tradeoff is that the setup is much simpler. On the other hand, C++ Packages can run both C++ and Python nodes, however you must learn the basics of the **CMake**. Cmake is a build system generator which is used to essentially tell the C++ compiler what it needs to compile, and how to compile it. The basics of it are explained in [ROS2 Basics](ROS2-Basics), but it's not relevant for this tutorial. We will cover the python package setup in future steps.
 
 Navigate to your package with
-```cd my_pkg```
+```bash
+cd my_pkg
+```
 
 and run
-```ls```
+```bash
+ls
+```
 
 The correct output should be: LICENSE  my_pkg  package.xml  resource  setup.cfg  setup.py  test. These are all of the new folders that were generated in the package. Lets look at each one:
 
@@ -220,6 +224,7 @@ At this point, a good exercise would be to and create the same skeleton up to an
 ```bash
 self.subscriber = self.create_subscription(String, 'my_topic', self.listener_callback, 10)  #10 is the message queue size
 ```
+>Almost identical to the publisher, but you need one extra argument which is your callback function that fires when you receive a message across the specified topic.
 3. When you define your new callback function `self.listener_callback(self, msg)`, **Call ROS2's logger and output the message** 
 ```bash
 self.get_logger().info(f'I heard: {msg}')
