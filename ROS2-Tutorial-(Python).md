@@ -104,7 +104,7 @@ We need to create the a publisher object. We can do this by adding the following
 ```bash
         self.publisher = self.create_publisiher(String, 'my_topic', 10)
 ```
->This will be referenced later when we want to publish out message
+>This method takes 3 arguments: the message type, the topic name where the message will be published, and the queue size of messages before new messages are ignored.
 
 This now behaves like any Python class. Your variables go inside `__init__`, and you can define functions with `def my_func`. Let's write some more code:
 
