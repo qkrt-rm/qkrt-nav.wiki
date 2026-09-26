@@ -127,8 +127,6 @@ Let's create the variables and attributes we need. We will need an object to pub
         size_t count_ = 0;
     }
 ```
->Note that create_publisher returns a **shared pointer** to the publisher object (rclcpp::Publisher<std_msgs::msg::String>::SharedPtr) This will be referenced later when we want to publish out message.
->
 >rclcpp uses **shared_ptr everywhere** because your node's parts are genuinely shared. Your publisher is held by your code and by ROS's internals, and your node is held by main and by the executor that runs its callbacks. So ROS hands out SharedPtrs, and you use them by default.
 >
 >*size_t* is an unsigned whole number (never negative) that's big enough to hold the size of anything in memory. On a normal 64-bit computer, it's a 64-bit unsigned integer.
