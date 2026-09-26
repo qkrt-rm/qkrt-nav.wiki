@@ -193,10 +193,10 @@ Open package.xml with your text editor. Make sure to fill in the <description>, 
 ```
 
 After the lines above, add the following dependencies **corresponding to your node’s import statements**:
-
+```xml
 <exec_depend>rclcpp</exec_depend>
 <exec_depend>std_msgs</exec_depend>
-
+```
 This declares the package needs rclppp and std_msgs when its code is executed.
 
 Make sure to save the file.
