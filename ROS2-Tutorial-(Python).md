@@ -71,7 +71,7 @@ The correct output should be: LICENSE  my_pkg  package.xml  resource  setup.cfg 
 Finally, let's get to code generation. Navigate to my_pkg/my_pkg/ and create a Python script. This will become a node.
 ```bash
 cd my_pkg #Assuming you're already in my_ws/src/my_pkg. You should now be in my_ws/src/my_pkg/my_pkg
-nano my_publisher
+nano my_publisher.py
 ```
 > **nano** creates the file if not already present, and opens the terminal code editor called Nano. 
 > To save/exit, hit **Ctrl+O** to save the empty contents, hit **Enter** to confirm, and then hit **Ctrl+X**
