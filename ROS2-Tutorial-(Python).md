@@ -88,7 +88,7 @@ The most basic barebones node has the following three items:
 - The main function with startup/shutdown code
 
 Let's start writing! The first and most important line is importing the ROS client library so you can use and extend everything that ROS provides. For this specific tutorial, we want the Node library, and we want to publish a custom message (a **String** type). Lets add that all in:
-```bash
+```python
 import rclpy
 from rclpy import Node
 from std_msgs/msg/string import String
@@ -96,7 +96,7 @@ from std_msgs/msg/string import String
 >ROS2 comes pre-installed with standard packages, such as **std_msgs** (standard messages). They have already defined a String type message for us, so we are importing it. Of course, you can create your own, but not in this tutorial.
 
 Let's make the node now:
-```bash
+```python
 class Minimal_Publisher(Node):
     def __init__:
         super().__init__('minimal_publisher')
@@ -105,14 +105,14 @@ class Minimal_Publisher(Node):
 > You must always call `super().__init__` to initialize the base node class. The name 'minimal publisher' can be changed to whatever you like, such as `'[insert name] node'`
 
 We need to create the a publisher object. We can do this by adding the following line in the `__init__` function:
-```bash
+```python
         self.publisher = self.create_publisiher(String, 'my_topic', 10)
 ```
 >This method takes 3 arguments: the message type, the topic name where the message will be published, and the queue size of messages before new messages are ignored.
 
 This now behaves like any Python class. Your variables go inside `__init__`, and you can define functions with `def my_func`. Let's write some more code:
 
-```bash
+```python
 class Minimal_Publisher(Node):
     def __init__:
         super().__init__('minimal_publisher')
@@ -125,7 +125,7 @@ class Minimal_Publisher(Node):
 >Note that self.create_publisher() and self.create_timer() are methods of the base class (Node). You can also define a timer frequency such as 5 Hz, and then in `self.create_timer()`, put `1/timer_frequency.`
 
 What we've done here is we've created a timer object, and defined a timer period, meaning it will activate every `0.5` seconds. When the timer activates, it calls a function called **timer_callback**. A callback is a function you hand to something else to call for you when an event happens, such as a timer ticking or a message arriving, instead of calling it yourself (ROS handles the timer ticking event). We haven't defined it yet, so let's define it.
-```bash
+```python
     def timer_callback(self):
         msg = String()
         msg.data = f'Hello World {self.i}'
@@ -133,7 +133,7 @@ What we've done here is we've created a timer object, and defined a timer period
 ```
 
 Here, we initialized a new String message and assigned it the data we want. Let's publish it and log it to the terminal:
-```bash
+```python
         self.publisher.publish(msg)
         self.get_logger().info(f"Published: {msg}")
 ```
@@ -142,7 +142,7 @@ Here, we initialized a new String message and assigned it the data we want. Let'
 Notice how here, we referenced the publisher object we created earlier and we're now blasting the message out across `my_topic`, which we defined earlier. We also called ROS2's logger with `self.get_logger()`, so it will ouput that message to the terminal.
 
 Lastly, let's define the main function:
-```bash
+```python
 def main(args=None):
     rclpy.init()    #Initializes the ROS2 client library
     my_node = MinimalPublisher()    #Creates your node object
@@ -167,7 +167,7 @@ Navigate one level back to the my_ws/src/my_pkg directory, where the setup.py, s
 
 Open package.xml with your text editor. Make sure to fill in the <description>, <maintainer> and <license> tags:
 
-```bash
+```xml
 <description>Examples of minimal publisher/subscriber using rclpy</description>
 <maintainer email="you@email.com">Your Name</maintainer>
 <license>Apache License 2.0</license>
@@ -185,7 +185,7 @@ Make sure to save the file.
 ## Add an entry Point
 Open the setup.py file. Again, match the maintainer, maintainer_email, description and license fields to your package.xml:
 
-```bash
+```python
 maintainer='YourName',
 maintainer_email='you@email.com',
 description='Examples of minimal publisher/subscriber using rclpy',
@@ -193,7 +193,7 @@ license='Apache License 2.0',
 ```
 
 Add the following line within the console_scripts brackets of the entry_points field:
-```bash
+```python
 entry_points={
         'console_scripts': [
                 'my_publisher = my_pkg.my_publisher:main',
@@ -205,11 +205,12 @@ Don’t forget to save.
 ## Check setup.cfg
 
 The contents of the setup.cfg file should be correctly populated automatically, like so:
-
+```python
 [develop]
 script_dir=$base/lib/py_pubsub
 [install]
 install_scripts=$base/lib/py_pubsub
+```
 
 This is simply telling setuptools to put your executables in lib, because ros2 run will look for them there.
 
@@ -221,12 +222,12 @@ At this point, a good exercise would be to and create the same skeleton up to an
 ## What's Different?
 1. When you run `super().__init__()`, change the name to `'my_subscriber'`.
 2. Instead of creating a publisher, create a subscriber with
-```bash
+```python
 self.subscriber = self.create_subscription(String, 'my_topic', self.listener_callback, 10)  #10 is the message queue size
 ```
 >Almost identical to the publisher, but you need one extra argument which is your callback function that fires when you receive a message across the specified topic.
 3. When you define your new callback function `self.listener_callback(self, msg)`, **Call ROS2's logger and output the message** 
-```bash
+```python
 self.get_logger().info(f'I heard: {msg}')
 ```
 **Make sure to add an entry point in setup.py for this node**
@@ -236,23 +237,33 @@ For the full subscriber code, it is written in the official ROS2 tutorials page 
 # Build and Run
 
 You likely already have the rclpy and std_msgs packages installed as part of your ROS 2 system. It’s good practice to run rosdep (more info and full tutorial at https://docs.ros.org/en/humble/Tutorials/Intermediate/Rosdep.html) in the root of your workspace (my_ws) to check for missing dependencies before building:
-```rosdep install -i --from-path src --rosdistro humble -y```
+```bash
+rosdep install -i --from-path src --rosdistro humble -y
+```
 
 In the root of your workspace, compile the packages with colcon:
-```colcon build```
+```bash
+colcon build
+```
 
 You can also run:
 ```colcon build --symlink-install```
 >--symlink-install makes install/ link back to your source files instead of copying them, so edits to Python files, launch files and configs take effect without rebuilding. 
 
 Open two terminals. Remember to always source your overlay in terminal with 
-```source install/setup.bash```
+```bash
+source install/setup.bash
+```
 
 In the first terminal run:
-```ros2 run my_pkg my_publisher```
+```bash 
+ros2 run my_pkg my_publisher
+```
 
 In the second terminal run:
-```ros2 run my_pkg my_subscriber```
+```bash
+ros2 run my_pkg my_subscriber
+```
 
 You should now see that one node publishes your message and the other subscribes and outputs it. Hit `ctrl+c` to exit from the terminals.
 
