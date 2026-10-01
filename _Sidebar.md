@@ -10,6 +10,7 @@
 4. [Path Execution](Path-Execution)
 5. [Costmaps and Obstacle Avoidance](Costmaps-and-Obstacle-Avoidance)
 6. [Localization](Localization)
+7. [Sensing (Interoceptive and Exteroceptive)](Interoceptive-and-Exteroceptive-Sensing)
 7. [Behavior Trees](Behavior-Trees)
 8. [Nav2 Architecture](Nav2-Architecture)
 9. [Full Stack Overview](Full-Stack-Overview)
