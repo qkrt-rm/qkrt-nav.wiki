@@ -9,11 +9,11 @@
 3. [Path Planning](Path-Planning) 
 4. [Path Execution](Path-Execution)
 5. [Costmaps and Obstacle Avoidance](Costmaps-and-Obstacle-Avoidance)
-6. [Localization](Localization)
-7. [Sensing (Interoceptive and Exteroceptive)](Interoceptive-and-Exteroceptive-Sensing)
-7. [Behavior Trees](Behavior-Trees)
-8. [Nav2 Architecture](Nav2-Architecture)
-9. [Full Stack Overview](Full-Stack-Overview)
+6. [Sensing (Interoceptive and Exteroceptive)](Interoceptive-and-Exteroceptive-Sensing)
+7. [Localization](Localization)
+8. [Behavior Trees](Behavior-Trees)
+9. [Nav2 Architecture](Nav2-Architecture)
+10. [Full Stack Overview](Full-Stack-Overview)
 
 **Tutorials**
 1. [ROS2 Tutorial (Python)](ROS2-Tutorial-(Python))
