@@ -21,7 +21,7 @@ Odometry comes from the Greek words for "route" and "measure". You already know 
 
 The technique of figuring out where you are by adding up all your movements from a known starting point is called **dead reckoning**. Sailors used it for centuries before GPS: "we started at port, we've been sailing north at 5 knots for 3 hours, so we're 15 nautical miles north of port." No looking at landmarks, just math on your own motion.
 
-### Step 1: From wheel rotation to distance
+### Step 1: Wheel Rotation --> Distance Travelled
 
 Each wheel has an **encoder** attached to its motor. An encoder is a sensor that measures how much a shaft has rotated (or how fast it is rotating). On our robot, the motors and their encoders are read by the MCB, which sends the wheel speeds to the Jetson in **radians per second** (rad/s).
 
@@ -41,7 +41,7 @@ This is why the wheel radius shows up in every odometry formula. If your wheel r
 
 One gotcha: depending on the motor, the encoder might measure the **motor** shaft, not the **wheel** shaft. If there is a gearbox in between, you have to divide by the gear ratio to get the wheel's speed. Getting this wrong is one of the most common odometry bugs. The classic symptom is "I pushed the robot 1 m and odometry says it went 0.5 m" (or 2 m). If you ever see that, check the gear ratio and wheel radius first.
 
-### Step 2: From speed to position (integration)
+### Step 2: From velocity to position (integration)
 
 The MCB gives us **speed**, but we want **position**. If you're driving at 2 m/s for 3 seconds, you went 6 m. That's just speed × time.
 
@@ -65,7 +65,7 @@ dt = current_time - last_time
 last_time = current_time
 ```
 
-### Step 3: Going 2D, and why heading matters
+### Step 3: Pose (Position + Orientation)
 
 A robot doesn't drive on a straight line, it drives on a floor. So instead of one number for position, we track three:
 
@@ -93,9 +93,7 @@ Here `v` is the forward speed and `omega` (ω) is how fast the robot is turning,
 
 Plug in the examples above and check it yourself. θ = 0 gives cos = 1, sin = 0, so only x changes. θ = 90° gives cos = 0, sin = 1, so only y changes. Good.
 
-### Robot frame vs world frame
-
-It helps a lot to name these two points of view:
+It helps a lot to name these two points of reference when working with robotics (more in localization module):
 
 - **Robot frame** (`base_link` in ROS): x points out the front of the robot, y points out the left side, z points up. This frame moves and rotates with the robot.
 - **World frame** (`odom` in ROS): fixed to the spot where the robot started. It never moves.
@@ -104,7 +102,7 @@ Wheel speeds tell us velocity in the **robot frame**. We want position in the **
 
 The velocities in the robot frame have their own name in ROS: a **twist**. A twist for our robot is `(vx, vy, ω)`: forward speed, sideways speed, and turning speed.
 
-### Why odometry drifts
+### Issues with Odometry (Drift)
 
 Odometry is great because it's fast, smooth, and always available. But it has one huge problem: **every error adds up, forever**. Each loop adds `speed * dt` to the position. If `speed` is a little bit wrong, the position gets a little bit more wrong every loop, and nothing ever pulls it back.
 
@@ -227,13 +225,7 @@ ROS has a standard message for all of this: `nav_msgs/msg/Odometry`. Run `ros2 i
 | `twist.twist.angular.z` | $\omega$ |
 | `pose.covariance` / `twist.covariance` | how much to trust each number (see below) |
 
-**Quaternions:** ROS stores orientation as a quaternion, which is 4 numbers (x, y, z, w) instead of an angle. They avoid some nasty problems with angles in 3D. You don't need to understand the math. For a robot that only rotates around z (yaw), the conversion is just:
-
-```python
-orientation.z = math.sin(theta / 2.0)
-orientation.w = math.cos(theta / 2.0)
-# orientation.x and orientation.y stay 0
-```
+**Quaternions:** ROS stores orientation as a quaternion, which is 4 numbers (x, y, z, w) instead of an angle. They avoid some nasty problems with angles in 3D. You don't need to understand the math. This is an advanced topic that I might write a guide on later for fun.
 
 **Covariance:** this is a 6×6 grid of numbers flattened into a list of 36. It describes how uncertain each value is. The diagonal entries are the ones we care about right now: index 0 is x, index 7 is y, and index 35 is yaw (the pattern is `row * 6 + col`, so the diagonal for row 5 is 5 × 6 + 5 = 35). A small number means "I'm confident in this", a big number means "don't trust me much". On its own, odometry doesn't use these at all. They exist so that a filter downstream (the Kalman filter, next page) knows how much weight to give each sensor. Keep this in the back of your mind.
 
@@ -305,7 +297,7 @@ So if you know the mass and the spring stiffness, measuring how far the spring s
 
 **MEMS.** The same spring-mass idea, but shrunk down onto a silicon chip. The proof mass is a tiny piece of silicon held by thin silicon "springs", with comb shaped fingers sticking out of it. The fingers sit between fixed fingers on the chip. When the mass moves, the gap between fingers changes, which changes the capacitance, which the chip measures. One of these per axis gives you a 3-axis accelerometer. Again, this is what's in your phone and our robot.
 
-### The gravity gotcha
+### Caveat With Accelerometers
 
 Here's something that confuses everyone the first time. Put an accelerometer flat on a table, not moving at all. What does the z axis read?
 
