@@ -104,15 +104,14 @@ using namespace std::chrono_literals;
 
 Let's make the node now:
 ```cpp
-class MyPublisher : public rclcpp::Node
+class MyPublisher : public rclcpp::Node  //Inherit all Node functionalities
 {
     public:
-        MyPublisher() : Node("my_publisher")
+        MyPublisher() : Node("my_publisher")  //Class constructor + initialize the base class
         {
         }
     private:
     {
-
     }
 }
 ```
@@ -124,14 +123,16 @@ Let's create the variables and attributes we need. We will need an object to pub
 ```cpp
     private:
     {
-        rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher_
-        rclcpp::TimerBase::SharedPtr timer_;
+        rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher_  //ROS2's publisher class
+        rclcpp::TimerBase::SharedPtr timer_;  //ROS2's own timer class
         size_t count_ = 0;
     }
 ```
 >rclcpp uses **shared_ptr everywhere** because your node's parts are genuinely shared. Your publisher is held by your code and by ROS's internals, and your node is held by main and by the executor that runs its callbacks. So ROS hands out SharedPtrs, and you use them by default.
 >
 >*size_t* is an unsigned whole number (never negative) that's big enough to hold the size of anything in memory. On a normal 64-bit computer, it's a 64-bit unsigned integer.
+
+A std::shared_ptr is a C++ smart pointer that shares ownership of an object on the heap. It keeps count of how many shared_ptrs point at the object, and deletes the object automatically when the last one goes away. You never call delete yourself. If you've never heard of a pointer or smart pointer, it is imperative that you learn it on your own time so that the rest of ROS2 makes sense.
 
 Let's now register the publisher and timer with ROS and enable their functionalities. We can do this by adding the following :
 ```cpp
@@ -154,10 +155,10 @@ What we've done here is we've created a timer object, and defined a timer period
     private:
         void timer_callback()
         {
-        auto message = std_msgs::msg::String(); //Create new string message
-        message.data = "Hello, world! " + std::to_string(count_++); // "Hello, world! [count]"
-        RCLCPP_INFO(this->get_logger(), "Publishing: '%s'", message.data.c_str()); //Log the message to terminal
-        this->publisher_->publish(message); //publish the message
+          auto message = std_msgs::msg::String(); //Create new string message
+          message.data = "Hello, world! " + std::to_string(count_++); // "Hello, world! [count]"
+          RCLCPP_INFO(this->get_logger(), "Publishing: '%s'", message.data.c_str()); //Log the message to terminal
+          this->publisher_->publish(message); //publish the message
         }
         // Fields and attributed go underneath - standard ROS2 convention
 ```
