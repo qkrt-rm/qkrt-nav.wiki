@@ -1,3 +1,5 @@
+Note: the link to the official tutorial is here: docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html. The version that I wrote below is essentially identical, but provides WAY more surrounding context and explains ROS concepts in a much more digestible way, especially for first timers.
+
 This page is designed to teach you the minimum you need to know to write and use code in ROS2. You will also gain an understanding of basic linux commands. By the end, you will have learned all of the basics, including how to create a workspace, package, and nodes, with the end result being a working publisher and a working subscriber node. You will also learn the commands to run the nodes and the minimum boilerplate needed to configure your package.
 
 Before starting this tutorial, see [ROS2 Basics](ROS2-Basics) to gain a conceptual understanding of ROS2. This tutorial will assume you have that knowledge. This tutorial is written in **Python**. See [ROS2 Tutorial (C++)](ROS2-Tutorial-(C++))) the **C++** version.
