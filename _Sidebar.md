@@ -2,6 +2,12 @@
 
 **[Future Ideas](Future-Ideas)**
 
+**Environment Setup**
+1. [Ubuntu Virtual Machine Installation](Ubuntu-VM-Installation)
+
+**Tutorials**
+1. [ROS2 Tutorial (Python)](ROS2-Tutorial-(Python))
+2. [ROS2 Tutorial (C++)](ROS2-Tutorial-(C++))
 
 **Concepts**
 1. [ROS2 Basics](ROS2-Basics)
@@ -15,9 +21,6 @@
 9. [Nav2 Architecture](Nav2-Architecture)
 10. [Full Stack Overview](Full-Stack-Overview)
 
-**Tutorials**
-1. [ROS2 Tutorial (Python)](ROS2-Tutorial-(Python))
-2. [ROS2 Tutorial (C++)](ROS2-Tutorial-(C++))
 
 **Our Code**
 - [System Architecture](System-Architecture)
