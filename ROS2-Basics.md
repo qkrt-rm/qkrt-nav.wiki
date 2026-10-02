@@ -1,5 +1,5 @@
 # ROS2 Basics
-Note, before beginning, the link to the official ROS2 Humble documentation page is here: https://docs.ros.org/en/humble/About-ROS.html. You can find everything relating to ROS, including tutorials. 
+Note: before beginning, the link to the official ROS2 Humble documentation page is here: https://docs.ros.org/en/humble/About-ROS.html. You can find everything relating to ROS, including tutorials. 
 
 ## What is ROS2?
 
