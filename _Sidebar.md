@@ -29,5 +29,6 @@
 - [omni_pursuit_controller](omni_pursuit_controller)
 
 **Hardware & Status**
+- [Ubuntu VM Installation](Ubuntu-VM-Installation)
 - [Setup and Operation](Setup-and-Operation)
 - [README (status & bugs)](https://github.com/qkrt-rm/qkrt-nav#readme)

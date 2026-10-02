@@ -33,6 +33,8 @@ See **[Future Ideas](Future-Ideas)** to see our goals for this year and the comi
 
 Each concept page links to the code that implements it, and each code page links back to the theory.
 
+**[Ubuntu VM Installation](Ubuntu-VM-Installation)** walks you through getting Ubuntu 22.04 running in VirtualBox if you don't have a Linux machine. Start here if you're new.
+
 **[Setup and Operation](Setup-and-Operation)** covers the practical how-to: physical robot startup, SSH/wifi, dependency install, build, udev rules, and all the launch commands.
 
 ## What lives in the README instead
