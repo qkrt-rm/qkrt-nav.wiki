@@ -147,7 +147,7 @@ Let's now register the publisher and timer with ROS and enable their functionali
 >
 > create_tall_timer takes arguments in the format (time, callback_function) with std::bind. There is a more modern version, see below.
 >
->std::bind: C++ builds an in-between function for you that calls timer_callback() on this node, and the timer calls that every 500ms. You can also use a lambda function: you write that in-between function yourself, [this]() { timer_callback(); }, and the timer calls it every 500ms, which in turn calls timer_callback().
+>std::bind: C++ builds an in-between function for you that calls timer_callback() on this node, and the timer calls that every 500ms. You can also use a lambda function: you write that in-between function yourself, `[this]() { timer_callback(); }`, and the timer calls it every 500ms, which in turn calls timer_callback().
 
 What we've done here is we've created a timer object, and defined a timer period, meaning it will activate every 0.5 seconds. When the timer activates, it calls a function called timer_callback. A callback is a function you hand to something else to call for you when an event happens, such as a timer ticking or a message arriving, instead of calling it yourself (ROS handles the timer ticking event). We haven't defined the callback yet, so let's define it.
 
