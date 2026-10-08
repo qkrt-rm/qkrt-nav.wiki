@@ -5,6 +5,7 @@
 **Environment Setup**
 1. [Ubuntu Virtual Machine Installation](Ubuntu-VM-Installation)
 2. [ROS2 & Git Installation](ROS2-&-Git-Installation)
+3. [Setting Up the Autonav Repository](Setting-Up-the-AutoNav-Repository)
 
 **Tutorials**
 1. [ROS2 Tutorial (Python)](ROS2-Tutorial-(Python))
