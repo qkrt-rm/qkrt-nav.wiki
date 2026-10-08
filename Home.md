@@ -13,6 +13,8 @@ See **[Future Ideas](Future-Ideas)** to see our goals for this year and the comi
 **Environment Setup** gets you a Linux machine to work on. Start here if you're new:
 
 1. [Ubuntu Virtual Machine Installation](Ubuntu-VM-Installation): getting Ubuntu 22.04 running in VirtualBox if you don't have a Linux machine
+2. [ROS2 & Git Installation](ROS2-&-Git-Installation): installing ROS2 and Git on Ubuntu
+3. [Setting Up the Autonav Repository](Setting-Up-the-AutoNav-Repository): setting up our codebase and installing necessary dependencies
 
 **Tutorials** get you writing code. Each one walks you through creating a workspace, a package, and a working publisher/subscriber pair. Pick your language:
 
