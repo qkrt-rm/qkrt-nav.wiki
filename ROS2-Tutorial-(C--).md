@@ -67,9 +67,9 @@ The correct output should be: `CMakeLists.txt  include  LICENSE  package.xml  sr
 - src/: where your C++ source files (.cpp) go. Empty to start.
 
 # Writing a Publisher from Scratch
-Finally, let's get to code generation. Navigate to my_pkg/my_pkg/ and create a Python script. This will become a node.
+Finally, let's get to code generation. Navigate to my_pkg/src/my_pkg/ and create a Python script. This will become a node.
 ```bash
-cd my_pkg #Assuming you're already in my_ws/src/my_pkg. You should now be in my_ws/src/my_pkg/my_pkg
+cd my_pkg #Assuming you're already in my_ws/src/my_pkg. You should now be in my_ws/src/my_pkg/src
 nano my_publisher.cpp
 ```
 > **nano** creates the file if not already present, and opens the terminal code editor called Nano. 
@@ -111,8 +111,7 @@ class MyPublisher : public rclcpp::Node  //Inherit all Node functionalities
         {
         }
     private:
-    {
-    }
+    
 }
 ```
 > This reads as "Make a class, call it minimal publisher, and have it **extend the pre-made ROS2 node class**". The name of the node, i.e. "my_publisher" is a required argument when calling the base class.
@@ -122,11 +121,9 @@ Let's create the variables and attributes we need. We will need an object to pub
 
 ```cpp
     private:
-    {
-        rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher_  //ROS2's publisher class
+        rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher_;  //ROS2's publisher class
         rclcpp::TimerBase::SharedPtr timer_;  //ROS2's own timer class
         size_t count_ = 0;
-    }
 ```
 >rclcpp uses **shared_ptr everywhere** because your node's parts are genuinely shared. Your publisher is held by your code and by ROS's internals, and your node is held by main and by the executor that runs its callbacks. So ROS hands out SharedPtrs, and you use them by default.
 >
@@ -185,7 +182,7 @@ You can copy paste this since this is mostly standard, but you can modify main a
 
 ## Add dependencies
 
-Navigate one level back to the my_ws/src/my_pkg directory, where the setup.py, setup.cfg, and package.xml files have been created for you.
+Navigate one level back to the my_ws/src/my_pkg directory, where some setup files have been created for you.
 
 Open package.xml with your text editor. Make sure to fill in the <description>, <maintainer> and <license> tags:
 
@@ -237,11 +234,11 @@ At this point, a good exercise would be to and create the same skeleton, **witho
 2. Instead of creating a publisher, create a subscriber with
 ```cpp
     rclcpp::Subscription<std_msgs::msg::String>::SharedPtr subscription_;
-    subscription_ = this->create_subscription<std_msgs::msg::String>("topic", 10, std::bind(&MinimalSubscriber::topic_callback, this, _1));
+    subscription_ = this->create_subscription<std_msgs::msg::String>("my_topic", 10, std::bind(&MySubscriber::topic_callback, this, std::placeholders::_1));
 ```
-3. When you define your new callback function `self.listener_callback(self, msg)`, **Call ROS2's logger and output the message** 
+3. When you define your new private callback function `void topic_callback(const std_msgs::msg::String & msg) const {}`, **Call ROS2's logger and output the message** 
 ```cpp
-    RCLCPP_INFO(this->get_logger(), "I heard: '%s'", msg.data.c_str());
+    RCLCPP_INFO(this->get_logger(), "I heard: '%s'", msg->data.c_str());
 ```
 **Make sure to follow the same steps to add my_subscriber.cpp to the cMakeLists file.**
 
